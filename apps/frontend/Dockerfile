@@ -5,7 +5,7 @@
 #
 #   docker build --file apps/frontend/Dockerfile --target production .
 
-FROM node:24.24.0-alpine AS dependencies
+FROM node:26.15.0-alpine AS dependencies
 WORKDIR /app
 # npm compares the lockfile with all manifests, also when it installs only some of the workspaces.
 COPY package.json package-lock.json .npmrc ./
@@ -32,7 +32,7 @@ FROM sources AS build
 RUN NODE_ENV=production npm run build -w @obnovimo/frontend
 
 
-FROM node:24.24.0-alpine AS production
+FROM node:26.15.0-alpine AS production
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=3000
 # A running server has no use for package managers.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn* \
