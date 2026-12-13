@@ -1,0 +1,19 @@
+/*
+ * The order of these lines matters. The layers are removed for older browsers (build/old-browsers.mjs),
+ * and after that the later rule wins. The build stops if they are out of order.
+ */
+@import './fonts.css';
+@import './theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import './base.css' layer(base);
+@import './components.css' layer(components);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './utilities.css';
+
+@source '../../app.vue';
+@source '../../error.vue';
+@source '../../spa-loading-template.html';
+@source '../../components';
+@source '../../layouts';
+@source '../../pages';
+@source '../../utils';

@@ -1,0 +1,81 @@
+# The production setup for the browser tests, with made-up families and a mailbox instead of real
+# e-mail. Everything else is the same as on a public server, so the tests also check nginx, HTTPS, the
+# Content-Security-Policy and containers that can't write to their own files.
+#
+#   npm run e2e:up        starts it at https://localhost:8443 with a temporary certificate
+#   npm run e2e:test      runs the tests with browsers in a container
+#   npm run e2e:old       tries the site with browsers from 2021
+#   npm run e2e:down      stops it and deletes its data
+services:
+  demo:
+    extends:
+      file: docker-compose.prod.yml
+      service: backend
+    restart: 'no'
+    command: ['node', 'dist/cli/seed-demo.js']
+    healthcheck:
+      disable: true
+    environment:
+      NODE_ENV: test
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  backend:
+    environment:
+      # "production" refuses demo data and switched off limits.
+      NODE_ENV: test
+      RATE_LIMIT_ENABLED: 'false'
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    depends_on:
+      demo:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    environment:
+      MP_MAX_MESSAGES: 1000
+    ports:
+      - '127.0.0.1:${MAIL_PORT:-8026}:8025'
+    networks: [outside]
+
+  # Shares the network of nginx, so the site has the same address for it as for people: localhost:8443.
+  browser:
+    build:
+      context: .
+      dockerfile: tests/e2e/Dockerfile
+    image: obnovimo-e2e-browser
+    profiles: [browser]
+    init: true
+    network_mode: 'service:nginx'
+    # Chromium keeps its pages there. The usual 64 MB aren't enough.
+    shm_size: 1g
+    environment:
+      CI: ${CI:-}
+      E2E_MAIL_URL: http://mailpit:8025
+      E2E_SCREENSHOTS: ${E2E_SCREENSHOTS:-}
+    volumes:
+      - ./tests/e2e/test-results:/app/tests/e2e/test-results
+      - ./tests/e2e/playwright-report:/app/tests/e2e/playwright-report
+
+  # The browsers of phones that no longer get updates.
+  old-browsers:
+    build:
+      context: .
+      dockerfile: tests/e2e/old-browsers/Dockerfile
+    image: obnovimo-e2e-old-browsers
+    profiles: [browser]
+    init: true
+    network_mode: 'service:nginx'
+    shm_size: 1g
+    environment:
+      E2E_MAIL_URL: http://mailpit:8025
+    volumes:
+      - ./tests/e2e/playwright-report/old-browsers:/pictures
+
+volumes:
+  e2e-backups:
+  e2e-certificates:

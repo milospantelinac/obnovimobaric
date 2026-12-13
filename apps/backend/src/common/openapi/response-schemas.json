@@ -1,0 +1,4241 @@
+{
+  "ApiErrorDetail": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "ApiErrorBody": {
+    "type": "object",
+    "properties": {
+      "statusCode": {
+        "type": "number"
+      },
+      "code": {
+        "type": "string"
+      },
+      "message": {
+        "type": "string"
+      },
+      "errors": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ApiErrorDetail"
+        }
+      },
+      "requestId": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "statusCode",
+      "code",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "InitiativeInfo": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "isDemo": {
+        "type": "boolean",
+        "description": "The database contains made-up families. Every page has to say so."
+      },
+      "settlements": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "slug",
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "isDemo",
+      "settlements"
+    ],
+    "additionalProperties": false
+  },
+  "PublicStatistics": {
+    "type": "object",
+    "properties": {
+      "publishedProjects": {
+        "type": "number"
+      },
+      "activeMaterialRequirements": {
+        "type": "number"
+      },
+      "activeServiceRequirements": {
+        "type": "number"
+      },
+      "confirmedMaterialDonations": {
+        "type": "number"
+      },
+      "completedProjects": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "publishedProjects",
+      "activeMaterialRequirements",
+      "activeServiceRequirements",
+      "confirmedMaterialDonations",
+      "completedProjects"
+    ],
+    "additionalProperties": false
+  },
+  "CategoryInfo": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/RequirementType"
+      },
+      "group": {
+        "$ref": "#/definitions/HelpGroup"
+      },
+      "defaultUnit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "safetyNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "slug",
+      "name",
+      "type",
+      "group",
+      "defaultUnit",
+      "safetyNote"
+    ],
+    "additionalProperties": false
+  },
+  "RequirementType": {
+    "type": "string",
+    "enum": [
+      "MATERIAL",
+      "SERVICE"
+    ]
+  },
+  "HelpGroup": {
+    "type": "string",
+    "enum": [
+      "MATERIAL",
+      "CRAFT",
+      "TRANSPORT",
+      "MACHINERY",
+      "EXPERT",
+      "VOLUNTEER"
+    ]
+  },
+  "MeasurementUnit": {
+    "type": "string",
+    "enum": [
+      "PIECE",
+      "METER",
+      "SQUARE_METER",
+      "CUBIC_METER",
+      "KILOGRAM",
+      "TON",
+      "BAG",
+      "PALLET",
+      "LITER",
+      "SET"
+    ]
+  },
+  "CategoryRef": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "group": {
+        "$ref": "#/definitions/HelpGroup"
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "group"
+    ],
+    "additionalProperties": false
+  },
+  "AdminCategory": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/RequirementType"
+      },
+      "group": {
+        "$ref": "#/definitions/HelpGroup"
+      },
+      "defaultUnit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "safetyNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "isActive": {
+        "type": "boolean"
+      },
+      "sortOrder": {
+        "type": "number"
+      },
+      "requirementCount": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "defaultUnit",
+      "group",
+      "id",
+      "isActive",
+      "name",
+      "requirementCount",
+      "safetyNote",
+      "slug",
+      "sortOrder",
+      "type"
+    ],
+    "additionalProperties": false
+  },
+  "PublicImage": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/ImageKind"
+      },
+      "alt": {
+        "type": "string"
+      },
+      "caption": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "width": {
+        "type": "number",
+        "description": "Size of the largest variant, so that the page can reserve space before it loads."
+      },
+      "height": {
+        "type": "number"
+      },
+      "isCover": {
+        "type": "boolean"
+      },
+      "beforeImageId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "For an \"after\" photograph: the \"before\" photograph of the same place."
+      },
+      "requirementId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "alt",
+      "caption",
+      "width",
+      "height",
+      "isCover",
+      "beforeImageId",
+      "requirementId",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "ImageKind": {
+    "type": "string",
+    "enum": [
+      "BEFORE",
+      "PROGRESS",
+      "AFTER"
+    ]
+  },
+  "OwnerImage": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/ImageKind"
+      },
+      "alt": {
+        "type": "string"
+      },
+      "caption": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "width": {
+        "type": "number",
+        "description": "Size of the largest variant, so that the page can reserve space before it loads."
+      },
+      "height": {
+        "type": "number"
+      },
+      "isCover": {
+        "type": "boolean"
+      },
+      "beforeImageId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "For an \"after\" photograph: the \"before\" photograph of the same place."
+      },
+      "requirementId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "sortOrder": {
+        "type": "number"
+      },
+      "hiddenReason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Set when a moderator removed the photograph from the public page."
+      }
+    },
+    "required": [
+      "alt",
+      "beforeImageId",
+      "caption",
+      "createdAt",
+      "height",
+      "hiddenReason",
+      "id",
+      "isCover",
+      "kind",
+      "requirementId",
+      "sortOrder",
+      "width"
+    ],
+    "additionalProperties": false
+  },
+  "MaterialDetails": {
+    "type": "object",
+    "properties": {
+      "dimensions": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "specifications": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "condition": {
+        "$ref": "#/definitions/MaterialCondition"
+      }
+    },
+    "required": [
+      "dimensions",
+      "specifications",
+      "condition"
+    ],
+    "additionalProperties": false
+  },
+  "MaterialCondition": {
+    "type": "string",
+    "enum": [
+      "NEW_ONLY",
+      "NEW_OR_REUSABLE"
+    ]
+  },
+  "ServiceDetails": {
+    "type": "object",
+    "properties": {
+      "estimatedScope": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "estimatedDuration": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "workersNeeded": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "requiredQualifications": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "safetyRestrictions": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "estimatedScope",
+      "estimatedDuration",
+      "workersNeeded",
+      "requiredQualifications",
+      "safetyRestrictions"
+    ],
+    "additionalProperties": false
+  },
+  "PublicRequirement": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/RequirementType"
+      },
+      "category": {
+        "$ref": "#/definitions/CategoryRef"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "$ref": "#/definitions/RequirementStatus"
+      },
+      "priority": {
+        "$ref": "#/definitions/Priority"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requiredQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "confirmedQuantity": {
+        "type": "number"
+      },
+      "remainingQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "material": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MaterialDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ServiceDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "safetyNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "category",
+      "title",
+      "description",
+      "status",
+      "priority",
+      "unit",
+      "requiredQuantity",
+      "confirmedQuantity",
+      "remainingQuantity",
+      "material",
+      "service",
+      "safetyNote",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "RequirementStatus": {
+    "type": "string",
+    "enum": [
+      "OPEN",
+      "PARTIALLY_FULFILLED",
+      "FULFILLED",
+      "CANCELLED"
+    ]
+  },
+  "Priority": {
+    "type": "string",
+    "enum": [
+      "LOW",
+      "NORMAL",
+      "HIGH",
+      "URGENT"
+    ]
+  },
+  "OwnerRequirement": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/RequirementType"
+      },
+      "category": {
+        "$ref": "#/definitions/CategoryRef"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "$ref": "#/definitions/RequirementStatus"
+      },
+      "priority": {
+        "$ref": "#/definitions/Priority"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requiredQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "confirmedQuantity": {
+        "type": "number"
+      },
+      "remainingQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "material": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MaterialDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ServiceDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "safetyNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "categoryId": {
+        "type": "string"
+      },
+      "urgencyStatus": {
+        "$ref": "#/definitions/UrgencyStatus"
+      },
+      "urgencyCriterion": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/UrgencyCriterion"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "openOffers": {
+        "type": "number"
+      },
+      "contributionCount": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "category",
+      "categoryId",
+      "confirmedQuantity",
+      "contributionCount",
+      "createdAt",
+      "description",
+      "id",
+      "material",
+      "openOffers",
+      "priority",
+      "remainingQuantity",
+      "requiredQuantity",
+      "safetyNote",
+      "service",
+      "status",
+      "title",
+      "type",
+      "unit",
+      "updatedAt",
+      "urgencyCriterion",
+      "urgencyStatus"
+    ],
+    "additionalProperties": false
+  },
+  "UrgencyStatus": {
+    "type": "string",
+    "enum": [
+      "NOT_REQUESTED",
+      "REQUESTED",
+      "APPROVED",
+      "DECLINED"
+    ]
+  },
+  "UrgencyCriterion": {
+    "type": "string",
+    "enum": [
+      "EXPOSED_TO_WEATHER",
+      "CANNOT_BE_SECURED",
+      "NO_HEATING_POWER_OR_WATER",
+      "FAMILY_DISPLACED"
+    ]
+  },
+  "ProjectLocation": {
+    "type": "object",
+    "properties": {
+      "settlement": {
+        "type": "string"
+      },
+      "settlementSlug": {
+        "type": "string"
+      },
+      "area": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "settlement",
+      "settlementSlug",
+      "area"
+    ],
+    "additionalProperties": false
+  },
+  "DirectoryRequirement": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/RequirementType"
+      },
+      "category": {
+        "$ref": "#/definitions/CategoryRef"
+      },
+      "title": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "$ref": "#/definitions/RequirementStatus"
+      },
+      "priority": {
+        "$ref": "#/definitions/Priority"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requiredQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "confirmedQuantity": {
+        "type": "number"
+      },
+      "remainingQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "material": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MaterialDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "service": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/ServiceDetails"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "safetyNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      },
+      "project": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/definitions/ProjectLocation"
+          },
+          "hasPublicPhone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "location",
+          "hasPublicPhone"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "category",
+      "confirmedQuantity",
+      "createdAt",
+      "description",
+      "id",
+      "material",
+      "priority",
+      "project",
+      "remainingQuantity",
+      "requiredQuantity",
+      "safetyNote",
+      "service",
+      "status",
+      "title",
+      "type",
+      "unit",
+      "updatedAt"
+    ],
+    "additionalProperties": false,
+    "description": "A need shown outside its project, in the materials and services directories."
+  },
+  "CategorySummary": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "$ref": "#/definitions/CategoryRef"
+      },
+      "quantities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "unit": {
+              "$ref": "#/definitions/MeasurementUnit"
+            },
+            "outstanding": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "unit",
+            "outstanding"
+          ],
+          "additionalProperties": false
+        },
+        "description": "One entry per unit: pieces and square metres are never added together."
+      },
+      "projectCount": {
+        "type": "number"
+      },
+      "requirementCount": {
+        "type": "number"
+      },
+      "urgentCount": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "category",
+      "quantities",
+      "projectCount",
+      "requirementCount",
+      "urgentCount"
+    ],
+    "additionalProperties": false
+  },
+  "ProjectCard": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "location": {
+        "$ref": "#/definitions/ProjectLocation"
+      },
+      "status": {
+        "$ref": "#/definitions/PublicProjectStatus"
+      },
+      "priority": {
+        "$ref": "#/definitions/Priority"
+      },
+      "publishedAt": {
+        "type": "string"
+      },
+      "lastActivityAt": {
+        "type": "string"
+      },
+      "completedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/PublicImage"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "progress": {
+        "$ref": "#/definitions/ProjectProgress"
+      },
+      "topNeeds": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "type": {
+              "$ref": "#/definitions/RequirementType"
+            },
+            "title": {
+              "type": "string"
+            },
+            "priority": {
+              "$ref": "#/definitions/Priority"
+            },
+            "remainingQuantity": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/MeasurementUnit"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "title",
+            "priority",
+            "remainingQuantity",
+            "unit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "outstandingCount": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "slug",
+      "title",
+      "summary",
+      "location",
+      "status",
+      "priority",
+      "publishedAt",
+      "lastActivityAt",
+      "completedAt",
+      "cover",
+      "progress",
+      "topNeeds",
+      "outstandingCount"
+    ],
+    "additionalProperties": false
+  },
+  "PublicProjectStatus": {
+    "type": "string",
+    "enum": [
+      "PUBLISHED",
+      "IN_PROGRESS",
+      "COMPLETED"
+    ]
+  },
+  "ProjectProgress": {
+    "type": "object",
+    "properties": {
+      "materials": {
+        "$ref": "#/definitions/FulfilmentCount"
+      },
+      "services": {
+        "$ref": "#/definitions/FulfilmentCount"
+      }
+    },
+    "required": [
+      "materials",
+      "services"
+    ],
+    "additionalProperties": false
+  },
+  "FulfilmentCount": {
+    "type": "object",
+    "properties": {
+      "fulfilled": {
+        "type": "number"
+      },
+      "partial": {
+        "type": "number",
+        "description": "Started, but not finished."
+      },
+      "total": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "fulfilled",
+      "partial",
+      "total"
+    ],
+    "additionalProperties": false
+  },
+  "SitemapEntry": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "slug",
+      "updatedAt"
+    ],
+    "additionalProperties": false,
+    "description": "For search engines: only the address and the date, only for public projects."
+  },
+  "PublicProjectUpdate": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/ProjectUpdateType"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "body": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "quantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "recognizedDonor": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only with the donor's recorded consent."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/PublicImage"
+        }
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "title",
+      "body",
+      "quantity",
+      "unit",
+      "recognizedDonor",
+      "images",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "ProjectUpdateType": {
+    "type": "string",
+    "enum": [
+      "PROJECT_PUBLISHED",
+      "REQUIREMENT_ADDED",
+      "MATERIAL_RECEIVED",
+      "SERVICE_COMPLETED",
+      "FAMILY_UPDATE",
+      "PHOTOS_ADDED",
+      "WORK_STARTED",
+      "PROJECT_COMPLETED"
+    ]
+  },
+  "OwnerProjectUpdate": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "$ref": "#/definitions/ProjectUpdateType"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "body": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "quantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/MeasurementUnit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "recognizedDonor": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Only with the donor's recorded consent."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/PublicImage"
+        }
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "isHidden": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "body",
+      "createdAt",
+      "id",
+      "images",
+      "isHidden",
+      "quantity",
+      "recognizedDonor",
+      "title",
+      "type",
+      "unit"
+    ],
+    "additionalProperties": false,
+    "description": "An entry of the timeline as its owner sees it, including one that a moderator has hidden."
+  },
+  "ProjectDetail": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "location": {
+        "$ref": "#/definitions/ProjectLocation"
+      },
+      "status": {
+        "$ref": "#/definitions/PublicProjectStatus"
+      },
+      "priority": {
+        "$ref": "#/definitions/Priority"
+      },
+      "publishedAt": {
+        "type": "string"
+      },
+      "lastActivityAt": {
+        "type": "string"
+      },
+      "completedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/PublicImage"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "progress": {
+        "$ref": "#/definitions/ProjectProgress"
+      },
+      "outstandingCount": {
+        "type": "number"
+      },
+      "description": {
+        "type": "string"
+      },
+      "damageDescription": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "completedWorkSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "damageTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/DamageType"
+        }
+      },
+      "safetyAssessmentStatus": {
+        "$ref": "#/definitions/SafetyAssessmentStatus"
+      },
+      "reviewedAt": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Reviewed by an administrator. Says nothing about the damage itself."
+      },
+      "damageVerification": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/definitions/DamageVerificationStatus"
+          },
+          "verifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "verifiedAt",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "contact": {
+        "type": "object",
+        "properties": {
+          "hasPublicPhone": {
+            "type": "boolean"
+          },
+          "displayName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferredHours": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferredMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/ContactMethod"
+            }
+          }
+        },
+        "required": [
+          "hasPublicPhone",
+          "displayName",
+          "preferredHours",
+          "preferredMethods"
+        ],
+        "additionalProperties": false,
+        "description": "Whether a phone number can be revealed. The number itself has its own endpoint."
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/PublicImage"
+        }
+      },
+      "requirements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/PublicRequirement"
+        }
+      },
+      "updates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/PublicProjectUpdate"
+        }
+      }
+    },
+    "required": [
+      "assistanceSummary",
+      "completedAt",
+      "completedWorkSummary",
+      "contact",
+      "cover",
+      "damageDescription",
+      "damageTypes",
+      "damageVerification",
+      "description",
+      "id",
+      "images",
+      "lastActivityAt",
+      "location",
+      "outstandingCount",
+      "priority",
+      "progress",
+      "publishedAt",
+      "requirements",
+      "reviewedAt",
+      "safetyAssessmentStatus",
+      "slug",
+      "status",
+      "title",
+      "updates"
+    ],
+    "additionalProperties": false
+  },
+  "DamageType": {
+    "type": "string",
+    "enum": [
+      "EXPLOSION",
+      "FIRE",
+      "FLOOD",
+      "STORM",
+      "EARTHQUAKE",
+      "LANDSLIDE",
+      "INDUSTRIAL_ACCIDENT",
+      "OTHER"
+    ]
+  },
+  "SafetyAssessmentStatus": {
+    "type": "string",
+    "enum": [
+      "REQUIRED",
+      "UNSURE",
+      "REPORTED_DONE",
+      "REPORTED_NOT_NEEDED"
+    ]
+  },
+  "DamageVerificationStatus": {
+    "type": "string",
+    "enum": [
+      "NOT_VERIFIED",
+      "VERIFIED"
+    ]
+  },
+  "ContactMethod": {
+    "type": "string",
+    "enum": [
+      "PHONE_CALL",
+      "SMS",
+      "VIBER",
+      "WHATSAPP"
+    ]
+  },
+  "RevealedContact": {
+    "type": "object",
+    "properties": {
+      "displayName": {
+        "type": "string"
+      },
+      "phone": {
+        "type": "string"
+      },
+      "phoneDisplay": {
+        "type": "string"
+      },
+      "preferredHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "preferredMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ContactMethod"
+        }
+      }
+    },
+    "required": [
+      "displayName",
+      "phone",
+      "phoneDisplay",
+      "preferredHours",
+      "preferredMethods"
+    ],
+    "additionalProperties": false,
+    "description": "Returned only by `POST /projects/:id/contact/reveal`."
+  },
+  "ModerationEntry": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "action": {
+        "$ref": "#/definitions/ModerationAction"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "action",
+      "reason",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "ModerationAction": {
+    "type": "string",
+    "enum": [
+      "APPROVED",
+      "CHANGES_REQUESTED",
+      "REJECTED",
+      "SUSPENDED",
+      "RESTORED",
+      "REVIEWED_AFTER_CHANGE",
+      "CONTENT_REDACTED",
+      "CONTACT_REMOVED",
+      "IMAGE_HIDDEN",
+      "IMAGE_RESTORED",
+      "UPDATE_HIDDEN",
+      "UPDATE_RESTORED",
+      "URGENCY_APPROVED",
+      "URGENCY_DECLINED",
+      "DAMAGE_VERIFIED",
+      "DAMAGE_VERIFICATION_REMOVED"
+    ]
+  },
+  "SubmissionIssue": {
+    "type": "object",
+    "properties": {
+      "step": {
+        "type": "string",
+        "enum": [
+          "contact",
+          "damage",
+          "photos",
+          "materials",
+          "services",
+          "account"
+        ],
+        "description": "The step of the wizard on which it can be fixed."
+      },
+      "message": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "step",
+      "message"
+    ],
+    "additionalProperties": false
+  },
+  "OwnerProjectSummary": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/ProjectStatus"
+      },
+      "suspended": {
+        "type": "boolean"
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/OwnerImage"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "progress": {
+        "$ref": "#/definitions/ProjectProgress"
+      },
+      "openOffers": {
+        "type": "number"
+      },
+      "lastActivityAt": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "slug",
+      "title",
+      "status",
+      "suspended",
+      "cover",
+      "progress",
+      "openOffers",
+      "lastActivityAt",
+      "createdAt",
+      "publishedAt"
+    ],
+    "additionalProperties": false
+  },
+  "ProjectStatus": {
+    "type": "string",
+    "enum": [
+      "DRAFT",
+      "PENDING_REVIEW",
+      "CHANGES_REQUESTED",
+      "PUBLISHED",
+      "IN_PROGRESS",
+      "COMPLETED",
+      "UNPUBLISHED",
+      "REJECTED",
+      "ARCHIVED"
+    ]
+  },
+  "OwnerProject": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/ProjectStatus"
+      },
+      "suspended": {
+        "type": "boolean"
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/OwnerImage"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "progress": {
+        "$ref": "#/definitions/ProjectProgress"
+      },
+      "openOffers": {
+        "type": "number"
+      },
+      "lastActivityAt": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "description": {
+        "type": "string"
+      },
+      "damageDescription": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "completedWorkSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "damageTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/DamageType"
+        }
+      },
+      "settlementId": {
+        "type": "string"
+      },
+      "approximateLocation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "location": {
+        "$ref": "#/definitions/ProjectLocation"
+      },
+      "safetyAssessmentStatus": {
+        "$ref": "#/definitions/SafetyAssessmentStatus"
+      },
+      "moderationStatus": {
+        "$ref": "#/definitions/ModerationStatus"
+      },
+      "damageVerificationStatus": {
+        "$ref": "#/definitions/DamageVerificationStatus"
+      },
+      "showcaseConsent": {
+        "type": "boolean"
+      },
+      "publicationConsent": {
+        "type": "boolean"
+      },
+      "contact": {
+        "$ref": "#/definitions/OwnerContact"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerImage"
+        }
+      },
+      "requirements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerRequirement"
+        }
+      },
+      "moderation": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ModerationEntry"
+        }
+      },
+      "availableActions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerAction"
+        }
+      },
+      "submissionIssues": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/SubmissionIssue"
+        },
+        "description": "Empty when the project can be submitted."
+      },
+      "completedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "approximateLocation",
+      "assistanceSummary",
+      "availableActions",
+      "completedAt",
+      "completedWorkSummary",
+      "contact",
+      "cover",
+      "createdAt",
+      "damageDescription",
+      "damageTypes",
+      "damageVerificationStatus",
+      "description",
+      "id",
+      "images",
+      "lastActivityAt",
+      "location",
+      "moderation",
+      "moderationStatus",
+      "openOffers",
+      "progress",
+      "publicationConsent",
+      "publishedAt",
+      "requirements",
+      "safetyAssessmentStatus",
+      "settlementId",
+      "showcaseConsent",
+      "slug",
+      "status",
+      "submissionIssues",
+      "suspended",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "ModerationStatus": {
+    "type": "string",
+    "enum": [
+      "NOT_SUBMITTED",
+      "PENDING",
+      "APPROVED",
+      "CHANGES_REQUESTED",
+      "REJECTED",
+      "SUSPENDED"
+    ]
+  },
+  "OwnerContact": {
+    "type": "object",
+    "properties": {
+      "displayName": {
+        "type": "string"
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "isPublic": {
+        "type": "boolean"
+      },
+      "consentedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "preferredHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "preferredMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ContactMethod"
+        }
+      }
+    },
+    "required": [
+      "displayName",
+      "phone",
+      "isPublic",
+      "consentedAt",
+      "preferredHours",
+      "preferredMethods"
+    ],
+    "additionalProperties": false
+  },
+  "OwnerAction": {
+    "type": "string",
+    "enum": [
+      "SUBMIT",
+      "WITHDRAW",
+      "START",
+      "COMPLETE",
+      "REOPEN",
+      "UNPUBLISH",
+      "REPUBLISH",
+      "ARCHIVE"
+    ]
+  },
+  "OwnerContribution": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "requirement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/definitions/RequirementType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/MeasurementUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "quantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "completedScope": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "completesRequirement": {
+        "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/definitions/ContributionStatus"
+      },
+      "donorLabel": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "note": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "offerId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "organization": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "confirmedAt": {
+        "type": "string"
+      },
+      "voidedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "voidReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "requirement",
+      "quantity",
+      "completedScope",
+      "completesRequirement",
+      "status",
+      "donorLabel",
+      "note",
+      "offerId",
+      "organization",
+      "confirmedAt",
+      "voidedAt",
+      "voidReason"
+    ],
+    "additionalProperties": false
+  },
+  "ContributionStatus": {
+    "type": "string",
+    "enum": [
+      "CONFIRMED",
+      "VOIDED"
+    ]
+  },
+  "OwnerOffer": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "requirement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/definitions/RequirementType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/MeasurementUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "remainingQuantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "donorName": {
+        "type": "string"
+      },
+      "donorPhone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "donorPhoneDisplay": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "donorEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "organization": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "slug"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "quantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": {
+        "type": "string"
+      },
+      "availability": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "message": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "status": {
+        "$ref": "#/definitions/OfferStatus"
+      },
+      "declineReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "scheduledFor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "requirement",
+      "remainingQuantity",
+      "donorName",
+      "donorPhone",
+      "donorPhoneDisplay",
+      "donorEmail",
+      "organization",
+      "quantity",
+      "description",
+      "availability",
+      "message",
+      "status",
+      "declineReason",
+      "scheduledFor",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "OfferStatus": {
+    "type": "string",
+    "enum": [
+      "SUBMITTED",
+      "ACCEPTED",
+      "DECLINED",
+      "CANCELLED",
+      "SCHEDULED",
+      "FULFILLED"
+    ]
+  },
+  "DonorOffer": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "requirement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/definitions/RequirementType"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "$ref": "#/definitions/MeasurementUnit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "type",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "project": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "quantity": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "description": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/OfferStatus"
+      },
+      "declineReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "scheduledFor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "confirmedQuantity": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "What the family confirmed, not what was offered."
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "updatedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "requirement",
+      "project",
+      "quantity",
+      "description",
+      "status",
+      "declineReason",
+      "scheduledFor",
+      "confirmedQuantity",
+      "createdAt",
+      "updatedAt"
+    ],
+    "additionalProperties": false
+  },
+  "PublicOrganization": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "hasLogo": {
+        "type": "boolean"
+      },
+      "website": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "businessActivity": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "contactPhone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactPhoneDisplay": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "confirmedContributions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string"
+            },
+            "projectTitle": {
+              "type": "string"
+            },
+            "projectSlug": {
+              "type": "string"
+            },
+            "confirmedAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "projectTitle",
+            "projectSlug",
+            "confirmedAt"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "slug",
+      "name",
+      "hasLogo",
+      "website",
+      "businessActivity",
+      "description",
+      "assistanceTypes",
+      "contactPhone",
+      "contactPhoneDisplay",
+      "contactEmail",
+      "confirmedContributions"
+    ],
+    "additionalProperties": false
+  },
+  "OrganizationCard": {
+    "type": "object",
+    "properties": {
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "hasLogo": {
+        "type": "boolean"
+      },
+      "businessActivity": {
+        "type": "string"
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "confirmedContributionCount": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "assistanceTypes",
+      "businessActivity",
+      "confirmedContributionCount",
+      "hasLogo",
+      "name",
+      "slug"
+    ],
+    "additionalProperties": false,
+    "description": "Organizations that agreed to be named, in alphabetical order. There is no ranking."
+  },
+  "OwnOrganization": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "hasLogo": {
+        "type": "boolean"
+      },
+      "website": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "businessActivity": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "contactPhone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactPublic": {
+        "type": "boolean"
+      },
+      "recognitionConsent": {
+        "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/definitions/OrganizationStatus"
+      },
+      "reviewNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "slug",
+      "name",
+      "hasLogo",
+      "website",
+      "businessActivity",
+      "description",
+      "assistanceTypes",
+      "contactPhone",
+      "contactEmail",
+      "contactPublic",
+      "recognitionConsent",
+      "status",
+      "reviewNote"
+    ],
+    "additionalProperties": false
+  },
+  "OrganizationStatus": {
+    "type": "string",
+    "enum": [
+      "PENDING_REVIEW",
+      "PUBLISHED",
+      "HIDDEN"
+    ]
+  },
+  "ProviderCard": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/ProviderKind"
+      },
+      "name": {
+        "type": "string"
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "description": {
+        "type": "string"
+      },
+      "area": {
+        "type": "string"
+      },
+      "contactHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ContactMethod"
+        }
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "name",
+      "assistanceTypes",
+      "description",
+      "area",
+      "contactHours",
+      "contactMethods"
+    ],
+    "additionalProperties": false,
+    "description": "An offer of help on the public list. The phone number has to be asked for, as with a family."
+  },
+  "ProviderKind": {
+    "type": "string",
+    "enum": [
+      "PERSON",
+      "COMPANY"
+    ]
+  },
+  "OwnProvider": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/ProviderKind"
+      },
+      "name": {
+        "type": "string"
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "description": {
+        "type": "string"
+      },
+      "area": {
+        "type": "string"
+      },
+      "contactHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ContactMethod"
+        }
+      },
+      "phone": {
+        "type": "string"
+      },
+      "isActive": {
+        "type": "boolean",
+        "description": "False while the owner has taken a break."
+      },
+      "status": {
+        "$ref": "#/definitions/OrganizationStatus"
+      },
+      "reviewNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "area",
+      "assistanceTypes",
+      "contactHours",
+      "contactMethods",
+      "description",
+      "id",
+      "isActive",
+      "kind",
+      "name",
+      "phone",
+      "reviewNote",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "SessionUser": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "displayName": {
+        "type": "string"
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/UserRole"
+        }
+      },
+      "status": {
+        "$ref": "#/definitions/UserStatus"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "deletionScheduledFor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "displayName",
+      "roles",
+      "status",
+      "emailVerified",
+      "deletionScheduledFor"
+    ],
+    "additionalProperties": false
+  },
+  "UserRole": {
+    "type": "string",
+    "enum": [
+      "FAMILY",
+      "DONOR",
+      "ORGANIZATION",
+      "PROVIDER",
+      "ADMIN"
+    ]
+  },
+  "UserStatus": {
+    "type": "string",
+    "enum": [
+      "ACTIVE",
+      "SUSPENDED",
+      "DELETION_REQUESTED"
+    ]
+  },
+  "GivenConsent": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "$ref": "#/definitions/ConsentType"
+      },
+      "version": {
+        "type": "string"
+      },
+      "projectTitle": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The project it was given for. Null for consents about the account itself."
+      },
+      "grantedAt": {
+        "type": "string"
+      },
+      "withdrawnAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "type",
+      "version",
+      "projectTitle",
+      "grantedAt",
+      "withdrawnAt"
+    ],
+    "additionalProperties": false
+  },
+  "ConsentType": {
+    "type": "string",
+    "enum": [
+      "PRIVACY_POLICY",
+      "TERMS_OF_USE",
+      "PUBLIC_PHONE",
+      "PUBLIC_PROJECT",
+      "COMPLETED_SHOWCASE",
+      "OFFER_CONTACT",
+      "PUBLIC_RECOGNITION",
+      "PUBLIC_PROVIDER"
+    ]
+  },
+  "UserProfile": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "displayName": {
+        "type": "string"
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/UserRole"
+        }
+      },
+      "status": {
+        "$ref": "#/definitions/UserStatus"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "deletionScheduledFor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "phone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "consents": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/GivenConsent"
+        }
+      }
+    },
+    "required": [
+      "consents",
+      "contactHours",
+      "createdAt",
+      "deletionScheduledFor",
+      "displayName",
+      "email",
+      "emailVerified",
+      "id",
+      "phone",
+      "roles",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "PersonalDataExport": {
+    "type": "object",
+    "properties": {
+      "exportedAt": {
+        "type": "string"
+      },
+      "account": {
+        "$ref": "#/definitions/UserProfile"
+      },
+      "projects": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerProject"
+        }
+      },
+      "receivedContributions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerContribution"
+        }
+      },
+      "sentOffers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/DonorOffer"
+        }
+      },
+      "organization": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/OwnOrganization"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "provider": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/OwnProvider"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "exportedAt",
+      "account",
+      "projects",
+      "receivedContributions",
+      "sentOffers",
+      "organization",
+      "provider"
+    ],
+    "additionalProperties": false,
+    "description": "Everything stored about one person, as a file they can keep. Offers received are left out, because they contain the personal data of donors."
+  },
+  "SessionInfo": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "current": {
+        "type": "boolean"
+      },
+      "userAgent": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "lastUsedAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "current",
+      "userAgent",
+      "createdAt",
+      "lastUsedAt"
+    ],
+    "additionalProperties": false
+  },
+  "AdminOverview": {
+    "type": "object",
+    "properties": {
+      "pendingProjects": {
+        "type": "number"
+      },
+      "changedProjects": {
+        "type": "number"
+      },
+      "urgencyRequests": {
+        "type": "number"
+      },
+      "openReports": {
+        "type": "number"
+      },
+      "pendingOrganizations": {
+        "type": "number"
+      },
+      "pendingProviders": {
+        "type": "number"
+      },
+      "failedNotifications": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "pendingProjects",
+      "changedProjects",
+      "urgencyRequests",
+      "openReports",
+      "pendingOrganizations",
+      "pendingProviders",
+      "failedNotifications"
+    ],
+    "additionalProperties": false
+  },
+  "AdminStatistics": {
+    "type": "object",
+    "properties": {
+      "publishedProjects": {
+        "type": "number"
+      },
+      "activeMaterialRequirements": {
+        "type": "number"
+      },
+      "activeServiceRequirements": {
+        "type": "number"
+      },
+      "confirmedMaterialDonations": {
+        "type": "number"
+      },
+      "completedProjects": {
+        "type": "number"
+      },
+      "projectsByStatus": {
+        "type": "object",
+        "properties": {
+          "DRAFT": {
+            "type": "number"
+          },
+          "PENDING_REVIEW": {
+            "type": "number"
+          },
+          "CHANGES_REQUESTED": {
+            "type": "number"
+          },
+          "PUBLISHED": {
+            "type": "number"
+          },
+          "IN_PROGRESS": {
+            "type": "number"
+          },
+          "COMPLETED": {
+            "type": "number"
+          },
+          "UNPUBLISHED": {
+            "type": "number"
+          },
+          "REJECTED": {
+            "type": "number"
+          },
+          "ARCHIVED": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      },
+      "activeUsers": {
+        "type": "number"
+      },
+      "organizations": {
+        "type": "number"
+      },
+      "providers": {
+        "type": "number"
+      },
+      "offersLast30Days": {
+        "type": "number"
+      },
+      "contributionsLast30Days": {
+        "type": "number"
+      },
+      "medianReviewHours": {
+        "type": [
+          "number",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "activeMaterialRequirements",
+      "activeServiceRequirements",
+      "activeUsers",
+      "completedProjects",
+      "confirmedMaterialDonations",
+      "contributionsLast30Days",
+      "medianReviewHours",
+      "offersLast30Days",
+      "organizations",
+      "projectsByStatus",
+      "providers",
+      "publishedProjects"
+    ],
+    "additionalProperties": false
+  },
+  "AdminProjectRow": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/ProjectStatus"
+      },
+      "suspended": {
+        "type": "boolean"
+      },
+      "changedAfterReview": {
+        "type": "boolean"
+      },
+      "urgencyRequests": {
+        "type": "number"
+      },
+      "openReports": {
+        "type": "number"
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "emailVerified"
+        ],
+        "additionalProperties": false
+      },
+      "location": {
+        "$ref": "#/definitions/ProjectLocation"
+      },
+      "submittedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "slug",
+      "title",
+      "status",
+      "suspended",
+      "changedAfterReview",
+      "urgencyRequests",
+      "openReports",
+      "owner",
+      "location",
+      "submittedAt",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "AdminModerationEntry": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "action": {
+        "$ref": "#/definitions/ModerationAction"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "internalNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "moderator": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "createdAt",
+      "id",
+      "internalNote",
+      "moderator",
+      "reason"
+    ],
+    "additionalProperties": false
+  },
+  "AdminProject": {
+    "type": "object",
+    "properties": {
+      "description": {
+        "type": "string"
+      },
+      "damageDescription": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "completedWorkSummary": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "damageTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/DamageType"
+        }
+      },
+      "settlementId": {
+        "type": "string"
+      },
+      "approximateLocation": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "location": {
+        "$ref": "#/definitions/ProjectLocation"
+      },
+      "safetyAssessmentStatus": {
+        "$ref": "#/definitions/SafetyAssessmentStatus"
+      },
+      "moderationStatus": {
+        "$ref": "#/definitions/ModerationStatus"
+      },
+      "damageVerificationStatus": {
+        "$ref": "#/definitions/DamageVerificationStatus"
+      },
+      "showcaseConsent": {
+        "type": "boolean"
+      },
+      "publicationConsent": {
+        "type": "boolean"
+      },
+      "images": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerImage"
+        }
+      },
+      "requirements": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerRequirement"
+        }
+      },
+      "completedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/ProjectStatus"
+      },
+      "suspended": {
+        "type": "boolean"
+      },
+      "cover": {
+        "anyOf": [
+          {
+            "$ref": "#/definitions/OwnerImage"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "progress": {
+        "$ref": "#/definitions/ProjectProgress"
+      },
+      "openOffers": {
+        "type": "number"
+      },
+      "lastActivityAt": {
+        "type": "string"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "publishedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/definitions/UserStatus"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "emailVerified",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "contact": {
+        "$ref": "#/definitions/OwnerContact"
+      },
+      "availableActions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/AdminAction"
+        }
+      },
+      "moderation": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/AdminModerationEntry"
+        }
+      },
+      "updates": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/OwnerProjectUpdate"
+        }
+      },
+      "reports": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/AdminReport"
+        }
+      },
+      "changedAfterReview": {
+        "type": "boolean"
+      },
+      "submittedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "damageVerifiedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "damageVerificationSource": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "approximateLocation",
+      "assistanceSummary",
+      "availableActions",
+      "changedAfterReview",
+      "completedAt",
+      "completedWorkSummary",
+      "contact",
+      "cover",
+      "createdAt",
+      "damageDescription",
+      "damageTypes",
+      "damageVerificationSource",
+      "damageVerificationStatus",
+      "damageVerifiedAt",
+      "description",
+      "id",
+      "images",
+      "lastActivityAt",
+      "location",
+      "moderation",
+      "moderationStatus",
+      "openOffers",
+      "owner",
+      "progress",
+      "publicationConsent",
+      "publishedAt",
+      "reports",
+      "requirements",
+      "safetyAssessmentStatus",
+      "settlementId",
+      "showcaseConsent",
+      "slug",
+      "status",
+      "submittedAt",
+      "suspended",
+      "title",
+      "updates"
+    ],
+    "additionalProperties": false
+  },
+  "AdminAction": {
+    "type": "string",
+    "enum": [
+      "APPROVE",
+      "REQUEST_CHANGES",
+      "REJECT",
+      "SUSPEND",
+      "RESTORE"
+    ]
+  },
+  "AdminReport": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "reason": {
+        "$ref": "#/definitions/ReportReason"
+      },
+      "description": {
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/definitions/ReportStatus"
+      },
+      "reporterContact": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "resolution": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "project": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "organization": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "provider": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handledBy": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "handledAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "reason",
+      "description",
+      "status",
+      "reporterContact",
+      "resolution",
+      "project",
+      "organization",
+      "provider",
+      "handledBy",
+      "createdAt",
+      "handledAt"
+    ],
+    "additionalProperties": false
+  },
+  "ReportReason": {
+    "type": "string",
+    "enum": [
+      "MONEY_REQUEST",
+      "FALSE_INFORMATION",
+      "PRIVACY",
+      "INAPPROPRIATE_CONTENT",
+      "SAFETY",
+      "OTHER"
+    ]
+  },
+  "ReportStatus": {
+    "type": "string",
+    "enum": [
+      "OPEN",
+      "IN_REVIEW",
+      "RESOLVED",
+      "DISMISSED"
+    ]
+  },
+  "AdminUserRow": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "email": {
+        "type": "string"
+      },
+      "displayName": {
+        "type": "string"
+      },
+      "roles": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/UserRole"
+        }
+      },
+      "status": {
+        "$ref": "#/definitions/UserStatus"
+      },
+      "emailVerified": {
+        "type": "boolean"
+      },
+      "projectCount": {
+        "type": "number"
+      },
+      "createdAt": {
+        "type": "string"
+      },
+      "lastLoginAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "suspensionReason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "email",
+      "displayName",
+      "roles",
+      "status",
+      "emailVerified",
+      "projectCount",
+      "createdAt",
+      "lastLoginAt",
+      "suspensionReason"
+    ],
+    "additionalProperties": false
+  },
+  "AdminOrganization": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "slug": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      },
+      "hasLogo": {
+        "type": "boolean"
+      },
+      "website": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "businessActivity": {
+        "type": "string"
+      },
+      "description": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "contactPhone": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactEmail": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactPublic": {
+        "type": "boolean"
+      },
+      "recognitionConsent": {
+        "type": "boolean"
+      },
+      "status": {
+        "$ref": "#/definitions/OrganizationStatus"
+      },
+      "reviewNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "assistanceTypes",
+      "businessActivity",
+      "contactEmail",
+      "contactPhone",
+      "contactPublic",
+      "createdAt",
+      "description",
+      "hasLogo",
+      "id",
+      "name",
+      "owner",
+      "recognitionConsent",
+      "reviewNote",
+      "slug",
+      "status",
+      "website"
+    ],
+    "additionalProperties": false
+  },
+  "AdminProvider": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "kind": {
+        "$ref": "#/definitions/ProviderKind"
+      },
+      "name": {
+        "type": "string"
+      },
+      "assistanceTypes": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/HelpGroup"
+        }
+      },
+      "description": {
+        "type": "string"
+      },
+      "area": {
+        "type": "string"
+      },
+      "contactHours": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "contactMethods": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/ContactMethod"
+        }
+      },
+      "phone": {
+        "type": "string"
+      },
+      "isActive": {
+        "type": "boolean",
+        "description": "False while the owner has taken a break."
+      },
+      "status": {
+        "$ref": "#/definitions/OrganizationStatus"
+      },
+      "reviewNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "area",
+      "assistanceTypes",
+      "contactHours",
+      "contactMethods",
+      "createdAt",
+      "description",
+      "id",
+      "isActive",
+      "kind",
+      "name",
+      "owner",
+      "phone",
+      "reviewNote",
+      "status"
+    ],
+    "additionalProperties": false
+  },
+  "AdminVisit": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "startedAt": {
+        "type": "string"
+      },
+      "ipAddress": {
+        "type": "string"
+      },
+      "country": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Two letters, ISO 3166-1. Null if the address isn't in the list of countries."
+      },
+      "device": {
+        "$ref": "#/definitions/VisitDevice"
+      },
+      "browser": {
+        "type": "string"
+      },
+      "system": {
+        "type": "string"
+      },
+      "source": {
+        "$ref": "#/definitions/VisitSource"
+      },
+      "referrer": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The other site, if the source is one that we have no name for."
+      },
+      "landingPath": {
+        "type": "string"
+      },
+      "pageViews": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "id",
+      "startedAt",
+      "ipAddress",
+      "country",
+      "device",
+      "browser",
+      "system",
+      "source",
+      "referrer",
+      "landingPath",
+      "pageViews"
+    ],
+    "additionalProperties": false,
+    "description": "One visit: everything that the same device opened without a break of half an hour."
+  },
+  "VisitDevice": {
+    "type": "string",
+    "enum": [
+      "MOBILE",
+      "TABLET",
+      "DESKTOP"
+    ]
+  },
+  "VisitSource": {
+    "type": "string",
+    "enum": [
+      "DIRECT",
+      "GOOGLE",
+      "OTHER_SEARCH",
+      "FACEBOOK",
+      "INSTAGRAM",
+      "TIKTOK",
+      "VIBER",
+      "WHATSAPP",
+      "X",
+      "YOUTUBE",
+      "OTHER"
+    ]
+  },
+  "VisitCount": {
+    "type": "object",
+    "properties": {
+      "key": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "A country, a browser, a page… Null is \"unknown\"."
+      },
+      "visits": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "key",
+      "visits"
+    ],
+    "additionalProperties": false
+  },
+  "VisitSummary": {
+    "type": "object",
+    "properties": {
+      "visits": {
+        "type": "number"
+      },
+      "addresses": {
+        "type": "number",
+        "description": "Different IP addresses. One household or one mobile operator may share an address."
+      },
+      "pageViews": {
+        "type": "number"
+      },
+      "previousVisits": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "Visits in the period of the same length before this one."
+      },
+      "timeline": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "type": "string"
+            },
+            "visits": {
+              "type": "number"
+            },
+            "pageViews": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "start",
+            "visits",
+            "pageViews"
+          ],
+          "additionalProperties": false
+        },
+        "description": "One entry per hour or per day, also for those without visits."
+      },
+      "step": {
+        "type": "string",
+        "enum": [
+          "hour",
+          "day"
+        ]
+      },
+      "countries": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      },
+      "devices": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      },
+      "browsers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      },
+      "systems": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      },
+      "pages": {
+        "type": "array",
+        "items": {
+          "$ref": "#/definitions/VisitCount"
+        }
+      }
+    },
+    "required": [
+      "visits",
+      "addresses",
+      "pageViews",
+      "previousVisits",
+      "timeline",
+      "step",
+      "countries",
+      "sources",
+      "devices",
+      "browsers",
+      "systems",
+      "pages"
+    ],
+    "additionalProperties": false
+  },
+  "AdminVerification": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "action": {
+        "$ref": "#/definitions/ModerationAction"
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "internalNote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "moderator": {
+        "type": "string"
+      },
+      "project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "action",
+      "reason",
+      "internalNote",
+      "moderator",
+      "project",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  },
+  "AuditLogEntry": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "action": {
+        "type": "string"
+      },
+      "actor": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "entityType": {
+        "type": "string"
+      },
+      "entityId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "subject": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The present name of what the entry is about. The log itself keeps only the identifier."
+      },
+      "projectId": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Set when the entry is about a project, or about a report of one."
+      },
+      "metadata": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requestId": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "createdAt": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "action",
+      "actor",
+      "entityType",
+      "entityId",
+      "subject",
+      "projectId",
+      "metadata",
+      "requestId",
+      "createdAt"
+    ],
+    "additionalProperties": false
+  }
+}

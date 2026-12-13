@@ -1,0 +1,11 @@
+node_modules
+dist
+.output
+.nuxt
+coverage
+package-lock.json
+apps/backend/src/generated
+apps/backend/prisma/migrations
+playwright-report
+test-results
+apps/backend/src/common/openapi/response-schemas.json

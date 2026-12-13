@@ -1,0 +1,114 @@
+/* Page width with margins. On a phone they don't grow with enlarged text, which needs the room itself. */
+@utility shell {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: min(1.25rem, 5.5vw);
+  padding-left: min(1.25rem, 5.5vw);
+
+  @media (width >= 40rem) {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}
+
+@utility link {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Solid means it has arrived, hatched means it is still needed. The same as in the drawings. */
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-field) 0,
+    var(--color-field) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+/* The dotted line between an item and its quantity in a bill of quantities. */
+@utility leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--color-field);
+  opacity: 0.55;
+  transform: translateY(-0.3em);
+}
+
+/* A quantity with its leader. When it doesn't fit next to the name, both move to the next line. */
+@utility amount {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-left: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Digits of equal width, so that quantities line up in columns. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text written by people: keeps their paragraphs and never breaks the layout. */
+@utility user-text {
+  white-space: pre-line;
+  word-break: break-word; /* Safari before 15.4 doesn't know "anywhere". */
+  overflow-wrap: anywhere;
+}
+
+/* E-mail and web addresses: broken only when a whole line is too short for them. */
+@utility break-long {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+@utility no-print {
+  @media print {
+    display: none;
+  }
+}
+
+/* Text field, select and textarea. */
+@utility control {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-field);
+  border-radius: var(--radius-control);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  line-height: 1.5;
+
+  &:hover {
+    border-color: var(--color-ink-soft);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+    box-shadow: inset 0 0 0 1px var(--color-danger);
+  }
+
+  &::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+}
+
+/* Checkbox and radio button: the browser's own, only larger and in our colour. */
+@utility tick {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--color-forest);
+}

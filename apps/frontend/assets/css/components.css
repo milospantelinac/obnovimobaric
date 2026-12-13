@@ -1,0 +1,95 @@
+/* Longer texts: terms, privacy, safety, about. */
+.prose {
+  max-width: var(--container-text);
+}
+.prose > * + * {
+  margin-top: 1.1em;
+}
+.prose > h2 {
+  margin-top: 2.2em;
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+.prose > h3 {
+  margin-top: 1.7em;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+}
+.prose > h2 + *,
+.prose > h3 + * {
+  margin-top: 0.7em;
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 0.45em;
+}
+.prose li::marker {
+  color: var(--color-forest);
+}
+.prose strong {
+  font-weight: var(--font-weight-semibold);
+}
+.prose a:not([class]) {
+  color: var(--color-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * The bar at the bottom of a project page. With large text or a short window it would cover too much,
+ * so there it stays away. Focused elements are scrolled above it.
+ */
+@media (max-height: 30rem) {
+  .call-bar {
+    display: none;
+  }
+}
+@media (min-height: 30rem) and (max-width: 63.99rem) {
+  .has-call-bar {
+    scroll-padding-bottom: 6rem;
+  }
+}
+
+/* A message at the bottom must not hide the button that somebody reaches with the keyboard. */
+html:has(.notice) {
+  scroll-padding-bottom: 8rem;
+}
+
+/* Pressed before the scripts arrived. It happens as soon as they do. */
+[data-waiting] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Grows quickly at first, then slowly: it shows that something is happening, not how much is left. */
+.loading-bar {
+  width: 100%;
+  transform-origin: left;
+  animation: loading 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes loading {
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar {
+    animation: none;
+  }
+}

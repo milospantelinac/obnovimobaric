@@ -1,0 +1,38 @@
+# Throwaway services for the tests. Data lives in memory and disappears with the containers.
+#
+#   docker compose -f docker-compose.test.yml up -d --wait
+#   npm run test:api
+#   docker compose -f docker-compose.test.yml down
+#
+# The mailbox is only needed when the browser tests run against a site started by hand:
+#
+#   docker compose -f docker-compose.test.yml --profile mail up -d --wait
+name: obnovimo-test
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: obnovimo
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: obnovimo_test
+    command:
+      ['postgres', '-c', 'fsync=off', '-c', 'full_page_writes=off', '-c', 'max_connections=200']
+    tmpfs:
+      - /var/lib/postgresql
+    ports:
+      - '127.0.0.1:${TEST_DB_PORT:-54329}:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U obnovimo -d obnovimo_test']
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    profiles: ['mail']
+    environment:
+      MP_MAX_MESSAGES: 500
+    ports:
+      - '127.0.0.1:${TEST_SMTP_PORT:-54325}:1025'
+      - '127.0.0.1:${TEST_MAIL_PORT:-54380}:8025'

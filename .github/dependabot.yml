@@ -1,0 +1,60 @@
+# Weekly pull requests with new versions. Security updates come right away.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Packages that only work together in the same version.
+      nest:
+        patterns: ['@nestjs/*', 'nestjs-*']
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+      vue:
+        patterns: ['nuxt', 'vue', 'vue-*', '@vue/*', '@vitejs/*', 'vite', 'unimport', 'pinia']
+      tailwind:
+        patterns: ['tailwindcss', '@tailwindcss/*']
+      # The image in tests/e2e/Dockerfile must get the same version in the same pull request.
+      playwright:
+        patterns: ['@playwright/*']
+      tools:
+        patterns:
+          [
+            'eslint*',
+            '@eslint/*',
+            '@nuxt/eslint-config',
+            'typescript-eslint',
+            'prettier',
+            'globals',
+          ]
+      others:
+        update-types: [minor, patch]
+    ignore:
+      # Follows the version of Node.js in the Dockerfiles.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker
+    directories: [/apps/backend, /apps/frontend, /infrastructure/nginx, /infrastructure/backup]
+    schedule:
+      interval: weekly
+    ignore:
+      # A new major version needs a migration of the data, see docs/deployment.md.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

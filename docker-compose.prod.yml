@@ -1,0 +1,226 @@
+# A public server. Everything that differs from server to server is in .env, which starts as a copy of
+# .env.production.example. That file also names this one, so on the server "docker compose up -d" is
+# enough. Step by step: docs/deployment.md.
+#
+#   visitors ── nginx ──┬── frontend
+#                       └── backend ── postgres ── backup
+#
+# Only nginx has open ports. Every container runs without root (those that start as root give it up at
+# once), can't write to its own files and can't gain new rights.
+name: obnovimo
+
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: ['ALL']
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '5'
+
+x-database-url: &database-url postgresql://obnovimo:${DATABASE_PASSWORD:?missing in .env}@postgres:5432/obnovimo
+
+services:
+  postgres:
+    <<: *hardened
+    image: postgres:18.7-alpine
+    user: '70:70'
+    # Without "terse", a failed query would leave e-mail addresses in the log.
+    command: ['postgres', '-c', 'log_error_verbosity=terse']
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+      APP_DATABASE_USER: obnovimo
+      APP_DATABASE_PASSWORD: ${DATABASE_PASSWORD:?missing in .env}
+      APP_DATABASE_NAME: obnovimo
+    volumes:
+      - database:/var/lib/postgresql
+      - ./infrastructure/postgres/10-application-role.sh:/docker-entrypoint-initdb.d/10-application-role.sh:ro
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql:mode=1777
+    shm_size: 128m
+    networks: [database]
+    healthcheck:
+      # Over TCP, because the server that prepares an empty database answers only on the socket.
+      test: ['CMD', 'pg_isready', '--host=127.0.0.1', '--username=obnovimo', '--dbname=obnovimo']
+      interval: 10s
+      timeout: 5s
+      start_period: 1m
+      retries: 5
+    stop_grace_period: 1m
+    mem_limit: ${POSTGRES_MEMORY:-1g}
+    pids_limit: 200
+
+  # Changes the tables and adds missing categories. Runs at every start, before the API, and stops.
+  setup:
+    <<: *hardened
+    restart: 'no'
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: tools
+    image: obnovimo-tools
+    user: node
+    command: ['npm', 'run', 'db:deploy']
+    environment:
+      HOME: /tmp
+      DATABASE_URL: *database-url
+    tmpfs: [/tmp]
+    networks: [database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 512m
+
+  backend:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+      target: production
+    image: obnovimo-backend
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: *database-url
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-10}
+      SITE_URL: ${SITE_URL:?missing in .env}
+      AUTH_SECRET: ${AUTH_SECRET:?missing in .env}
+      MEDIA_ACCEL_REDIRECT: 'true'
+      SMTP_HOST: ${SMTP_HOST:?missing in .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:?missing in .env}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PHONE_REVEALS_PER_HOUR: ${PHONE_REVEALS_PER_HOUR:-60}
+    volumes:
+      - uploads:/data/uploads
+    tmpfs: [/tmp]
+    networks: [database, site, outside]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    mem_limit: ${BACKEND_MEMORY:-1g}
+    pids_limit: 200
+
+  frontend:
+    <<: *hardened
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: production
+    image: obnovimo-frontend
+    environment:
+      NUXT_API_URL: http://backend:4000
+      NUXT_PUBLIC_SITE_URL: ${SITE_URL:?missing in .env}
+      NUXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      NUXT_PUBLIC_OPERATOR_NAME: ${OPERATOR_NAME:-}
+      NUXT_PUBLIC_REPOSITORY_URL: ${REPOSITORY_URL:-}
+    tmpfs: [/tmp]
+    networks: [site]
+    depends_on:
+      backend:
+        condition: service_healthy
+    stop_grace_period: 15s
+    mem_limit: ${FRONTEND_MEMORY:-512m}
+    pids_limit: 100
+
+  nginx:
+    <<: *hardened
+    build: infrastructure/nginx
+    image: obnovimo-nginx
+    # The group to which the photographs belong.
+    group_add: ['1000']
+    environment:
+      SITE_URL: ${SITE_URL:?missing in .env}
+      NGINX_ENTRYPOINT_QUIET_LOGS: '1'
+    ports:
+      # Only IPv4: Docker hands over IPv6 visitors without their address, so one of them could use up
+      # the limits of all the others.
+      - '${BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:8080'
+      - '${BIND_ADDRESS:-0.0.0.0}:${HTTPS_PORT:-443}:8443'
+    volumes:
+      - uploads:/srv/uploads:ro
+      - acme:/srv/acme:ro
+      - ${CERTIFICATES_DIR:-./infrastructure/certs}:/etc/nginx/certs:ro
+    # Also holds photographs while they arrive.
+    tmpfs: ['/tmp:mode=1777,size=512m']
+    networks: [site, outside]
+    depends_on: [frontend, backend]
+    mem_limit: ${NGINX_MEMORY:-768m}
+    pids_limit: 100
+
+  # One backup each night, tested at once by restoring it. See docs/backup.md.
+  backup:
+    <<: *hardened
+    build: infrastructure/backup
+    image: obnovimo-backup
+    # Gives up root after it has taken over the folder for the backups.
+    cap_add: [CHOWN, SETGID, SETUID]
+    environment:
+      TZ: ${TZ:-Europe/Belgrade}
+      BACKUP_TIME: ${BACKUP_TIME:-03:00}
+      # The privacy policy promises 14 days. If you change this, change the policy too.
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?missing in .env}
+      PGDATABASE: obnovimo
+      APP_DATABASE_USER: obnovimo
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups
+      - uploads:/data/uploads
+    tmpfs: [/tmp]
+    networks: [database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
+    mem_limit: 512m
+    pids_limit: 100
+
+  # A free certificate from Let's Encrypt, renewed by itself. Starts only with
+  # COMPOSE_PROFILES=letsencrypt in .env. Without it, put your own certificate into infrastructure/certs.
+  certbot:
+    <<: *hardened
+    image: certbot/certbot:v5.11.0
+    profiles: [letsencrypt]
+    entrypoint: ['sh', '/usr/local/bin/certificates.sh']
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    environment:
+      SITE_URL: ${SITE_URL:?missing in .env}
+      CERTIFICATE_DOMAINS: ${CERTIFICATE_DOMAINS:-}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+      LETSENCRYPT_STAGING: ${LETSENCRYPT_STAGING:-false}
+    volumes:
+      - letsencrypt:/etc/letsencrypt
+      - acme:/srv/acme
+      - ${CERTIFICATES_DIR:-./infrastructure/certs}:/certs
+      - ./infrastructure/scripts/certificates.sh:/usr/local/bin/certificates.sh:ro
+    tmpfs: [/tmp, /var/lib/letsencrypt, /var/log/letsencrypt]
+    networks: [outside]
+    depends_on: [nginx]
+    mem_limit: 256m
+
+networks:
+  # No way out and no way in, except through the containers that are in both.
+  database:
+    internal: true
+  site:
+    internal: true
+  # For the open ports of nginx and for sending e-mail.
+  outside:
+
+volumes:
+  database:
+  uploads:
+  acme:
+  letsencrypt:

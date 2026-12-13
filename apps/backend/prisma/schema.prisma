@@ -1,0 +1,864 @@
+// Data model of the platform. Rules that Prisma can't express (CHECK constraints, partial unique
+// indexes, trigram search, the append-only audit log) are in the second migration, in plain SQL.
+//
+// Enum values are mirrored in packages/shared/src/enums.ts. A unit test compares the two.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ------------------------------------------------------------------ enums
+
+enum UserRole {
+  FAMILY
+  DONOR
+  ORGANIZATION
+  PROVIDER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETION_REQUESTED
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ProjectStatus {
+  DRAFT
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  PUBLISHED
+  IN_PROGRESS
+  COMPLETED
+  UNPUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+enum ModerationStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+  SUSPENDED
+}
+
+enum DamageVerificationStatus {
+  NOT_VERIFIED
+  VERIFIED
+}
+
+enum SafetyAssessmentStatus {
+  REQUIRED
+  UNSURE
+  REPORTED_DONE
+  REPORTED_NOT_NEEDED
+}
+
+enum DamageType {
+  EXPLOSION
+  FIRE
+  FLOOD
+  STORM
+  EARTHQUAKE
+  LANDSLIDE
+  INDUSTRIAL_ACCIDENT
+  OTHER
+}
+
+enum RequirementType {
+  MATERIAL
+  SERVICE
+}
+
+enum RequirementStatus {
+  OPEN
+  PARTIALLY_FULFILLED
+  FULFILLED
+  CANCELLED
+}
+
+/// Declared from least to most pressing, so that ORDER BY priority DESC puts urgent needs first.
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum UrgencyCriterion {
+  EXPOSED_TO_WEATHER
+  CANNOT_BE_SECURED
+  NO_HEATING_POWER_OR_WATER
+  FAMILY_DISPLACED
+}
+
+enum UrgencyStatus {
+  NOT_REQUESTED
+  REQUESTED
+  APPROVED
+  DECLINED
+}
+
+enum HelpGroup {
+  MATERIAL
+  CRAFT
+  TRANSPORT
+  MACHINERY
+  EXPERT
+  VOLUNTEER
+}
+
+enum MeasurementUnit {
+  PIECE
+  METER
+  SQUARE_METER
+  CUBIC_METER
+  KILOGRAM
+  TON
+  BAG
+  PALLET
+  LITER
+  SET
+}
+
+enum MaterialCondition {
+  NEW_ONLY
+  NEW_OR_REUSABLE
+}
+
+enum ContactMethod {
+  PHONE_CALL
+  SMS
+  VIBER
+  WHATSAPP
+}
+
+enum ImageKind {
+  BEFORE
+  PROGRESS
+  AFTER
+}
+
+enum ProjectUpdateType {
+  PROJECT_PUBLISHED
+  REQUIREMENT_ADDED
+  MATERIAL_RECEIVED
+  SERVICE_COMPLETED
+  FAMILY_UPDATE
+  PHOTOS_ADDED
+  WORK_STARTED
+  PROJECT_COMPLETED
+}
+
+enum OfferStatus {
+  SUBMITTED
+  ACCEPTED
+  DECLINED
+  CANCELLED
+  SCHEDULED
+  FULFILLED
+}
+
+enum ContributionStatus {
+  CONFIRMED
+  VOIDED
+}
+
+enum OrganizationStatus {
+  PENDING_REVIEW
+  PUBLISHED
+  HIDDEN
+}
+
+/// Who offers help on the public list.
+enum ProviderKind {
+  PERSON
+  COMPANY
+}
+
+enum VisitDevice {
+  MOBILE
+  TABLET
+  DESKTOP
+}
+
+enum VisitSource {
+  DIRECT
+  GOOGLE
+  OTHER_SEARCH
+  FACEBOOK
+  INSTAGRAM
+  TIKTOK
+  VIBER
+  WHATSAPP
+  X
+  YOUTUBE
+  OTHER
+}
+
+enum ReportReason {
+  MONEY_REQUEST
+  FALSE_INFORMATION
+  PRIVACY
+  INAPPROPRIATE_CONTENT
+  SAFETY
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+enum ConsentType {
+  PRIVACY_POLICY
+  TERMS_OF_USE
+  PUBLIC_PHONE
+  PUBLIC_PROJECT
+  COMPLETED_SHOWCASE
+  OFFER_CONTACT
+  PUBLIC_RECOGNITION
+  PUBLIC_PROVIDER
+}
+
+enum NotificationType {
+  ACCOUNT_VERIFICATION
+  PASSWORD_RESET
+  PASSWORD_CHANGED
+  PROJECT_APPROVED
+  PROJECT_CHANGES_REQUESTED
+  PROJECT_REJECTED
+  PROJECT_SUSPENDED
+  PROJECT_MODERATED
+  OFFER_RECEIVED
+  OFFER_CONFIRMATION
+  OFFER_ACCEPTED
+  OFFER_DECLINED
+  OFFER_CANCELLED
+  OFFER_NOT_NEEDED
+  ACCOUNT_DELETION_REQUESTED
+  ACCOUNT_DELETED
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum ModerationAction {
+  APPROVED
+  CHANGES_REQUESTED
+  REJECTED
+  SUSPENDED
+  RESTORED
+  REVIEWED_AFTER_CHANGE
+  CONTENT_REDACTED
+  CONTACT_REMOVED
+  IMAGE_HIDDEN
+  IMAGE_RESTORED
+  UPDATE_HIDDEN
+  UPDATE_RESTORED
+  URGENCY_APPROVED
+  URGENCY_DECLINED
+  DAMAGE_VERIFIED
+  DAMAGE_VERIFICATION_REMOVED
+}
+
+// --------------------------------------------------------------- accounts
+
+model User {
+  id                   String     @id @default(uuid()) @db.Uuid
+  /// Always lower case. Never shown publicly.
+  email                String     @unique
+  emailVerifiedAt      DateTime?
+  /// Argon2id.
+  passwordHash         String
+  displayName          String
+  roles                UserRole[]
+  status               UserStatus @default(ACTIVE)
+  suspensionReason     String?
+  failedLoginCount     Int        @default(0)
+  lockedUntil          DateTime?
+  lastLoginAt          DateTime?
+  /// Fixed when the deletion is requested, so the promised date never moves.
+  deletionScheduledFor DateTime?
+  createdAt            DateTime   @default(now())
+  updatedAt            DateTime   @updatedAt
+
+  sessions          Session[]
+  tokens            UserToken[]
+  familyProfile     FamilyProfile?
+  organization      Organization?
+  provider          HelpProvider?
+  projects          ReconstructionProject[]
+  offers            AssistanceOffer[]
+  donations         Contribution[]          @relation("ContributionDonor")
+  confirmations     Contribution[]          @relation("ContributionConfirmer")
+  consents          ConsentRecord[]
+  notifications     Notification[]
+  moderationRecords ModerationRecord[]
+  handledReports    AbuseReport[]
+
+  @@index([status, deletionScheduledFor])
+  @@index([createdAt])
+}
+
+/// Only hashes are stored. The previous hash exists so that a stolen, already used token is noticed.
+model Session {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  refreshTokenHash  String    @unique
+  previousTokenHash String?   @unique
+  rotatedAt         DateTime  @default(now())
+  userAgent         String?   @db.VarChar(200)
+  createdAt         DateTime  @default(now())
+  lastUsedAt        DateTime  @default(now())
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  revokedReason     String?   @db.VarChar(50)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+/// Single-use tokens for e-mail verification and password reset. Only hashes are stored.
+model UserToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+}
+
+/// Private contact details of a family. Public ones are in ProjectContact.
+model FamilyProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  phone        String?  @db.VarChar(20)
+  contactHours String?  @db.VarChar(80)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Organization {
+  id                 String             @id @default(uuid()) @db.Uuid
+  ownerId            String             @unique @db.Uuid
+  slug               String             @unique @db.VarChar(120)
+  name               String             @db.VarChar(120)
+  logoKey            String?            @unique @db.Uuid
+  website            String?            @db.VarChar(210)
+  businessActivity   String             @db.VarChar(150)
+  description        String?            @db.VarChar(1500)
+  assistanceTypes    HelpGroup[]
+  contactPhone       String?            @db.VarChar(20)
+  contactEmail       String?            @db.VarChar(254)
+  contactPublic      Boolean            @default(false)
+  /// Whether confirmed help may be shown next to the organization's name.
+  recognitionConsent Boolean            @default(false)
+  status             OrganizationStatus @default(PENDING_REVIEW)
+  reviewNote         String?            @db.VarChar(500)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  offers        AssistanceOffer[]
+  contributions Contribution[]
+  reports       AbuseReport[]
+
+  @@index([status, name])
+}
+
+/// A company or a person who offers material, work or transport, for families that call by themselves.
+model HelpProvider {
+  id              String             @id @default(uuid()) @db.Uuid
+  ownerId         String             @unique @db.Uuid
+  kind            ProviderKind
+  name            String             @db.VarChar(120)
+  assistanceTypes HelpGroup[]
+  description     String             @db.VarChar(1000)
+  area            String             @db.VarChar(80)
+  phone           String             @db.VarChar(20)
+  contactHours    String?            @db.VarChar(80)
+  contactMethods  ContactMethod[]
+  /// Switched off by the owner, for example when the material has run out.
+  isActive        Boolean            @default(true)
+  status          OrganizationStatus @default(PENDING_REVIEW)
+  reviewNote      String?            @db.VarChar(500)
+  /// Everything that can be searched for, without diacritics.
+  searchText      String
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  owner   User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  reports AbuseReport[]
+
+  @@index([status, isActive, name])
+}
+
+// -------------------------------------------------------------- initiative
+
+/// What makes this instance "Barič". Another settlement or disaster is another row, not a code change.
+model Initiative {
+  id        String   @id @default(uuid()) @db.Uuid
+  slug      String   @unique @db.VarChar(80)
+  name      String   @db.VarChar(120)
+  isActive  Boolean  @default(true)
+  /// Set by the demo data command. The site then says on every page that the families are made up.
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  settlements Settlement[]
+  projects    ReconstructionProject[]
+}
+
+model Settlement {
+  id           String  @id @default(uuid()) @db.Uuid
+  initiativeId String  @db.Uuid
+  slug         String  @db.VarChar(80)
+  name         String  @db.VarChar(120)
+  sortOrder    Int     @default(0)
+  isActive     Boolean @default(true)
+
+  initiative Initiative              @relation(fields: [initiativeId], references: [id], onDelete: Restrict)
+  projects   ReconstructionProject[]
+
+  @@unique([initiativeId, slug])
+}
+
+// ---------------------------------------------------------------- projects
+
+model ReconstructionProject {
+  id                       String                   @id @default(uuid()) @db.Uuid
+  initiativeId             String                   @db.Uuid
+  settlementId             String                   @db.Uuid
+  ownerId                  String                   @db.Uuid
+  slug                     String                   @unique @db.VarChar(90)
+  title                    String                   @db.VarChar(90)
+  description              String                   @default("") @db.VarChar(4000)
+  damageDescription        String?                  @db.VarChar(2000)
+  assistanceSummary        String?                  @db.VarChar(2000)
+  completedWorkSummary     String?                  @db.VarChar(2000)
+  damageTypes              DamageType[]
+  /// Free text without a house number. The exact address is never stored.
+  approximateLocation      String?                  @db.VarChar(80)
+  status                   ProjectStatus            @default(DRAFT)
+  /// The highest priority among needs that are still open. Derived, see ProjectAccessService.refresh.
+  priority                 Priority                 @default(NORMAL)
+  safetyAssessmentStatus   SafetyAssessmentStatus   @default(UNSURE)
+  moderationStatus         ModerationStatus         @default(NOT_SUBMITTED)
+  damageVerificationStatus DamageVerificationStatus @default(NOT_VERIFIED)
+  damageVerifiedAt         DateTime?
+  /// Who verified the damage. Shown publicly.
+  damageVerificationSource String?                  @db.VarChar(200)
+  /// Where a hidden or corrected project returns to.
+  statusBeforeHidden       ProjectStatus?
+  showcaseConsent          Boolean                  @default(false)
+  /// Normalized text for search, see normalizeForSearch in packages/shared.
+  searchText               String                   @default("")
+  submittedAt              DateTime?
+  reviewedAt               DateTime?
+  /// Last change of public content by the owner. Later than reviewedAt means "look at it again".
+  contentChangedAt         DateTime?
+  publishedAt              DateTime?
+  /// Last change that visitors care about.
+  lastActivityAt           DateTime                 @default(now())
+  completedAt              DateTime?
+  archivedAt               DateTime?
+  createdAt                DateTime                 @default(now())
+  updatedAt                DateTime                 @updatedAt
+
+  initiative        Initiative         @relation(fields: [initiativeId], references: [id], onDelete: Restrict)
+  settlement        Settlement         @relation(fields: [settlementId], references: [id], onDelete: Restrict)
+  owner             User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  contact           ProjectContact?
+  images            ProjectImage[]
+  requirements      Requirement[]
+  offers            AssistanceOffer[]
+  contributions     Contribution[]
+  updates           ProjectUpdate[]
+  reports           AbuseReport[]
+  consents          ConsentRecord[]
+  moderationRecords ModerationRecord[]
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@index([status, priority(sort: Desc), publishedAt(sort: Desc)])
+  @@index([status, lastActivityAt(sort: Desc)])
+  @@index([ownerId])
+  @@index([settlementId])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "ReconstructionProject_searchText_trgm")
+}
+
+/// The only place from which a phone number can become public. `phone` is null unless the owner has an
+/// active PUBLIC_PHONE consent; withdrawing the consent deletes the number from this table.
+model ProjectContact {
+  id               String          @id @default(uuid()) @db.Uuid
+  projectId        String          @unique @db.Uuid
+  displayName      String          @db.VarChar(60)
+  phone            String?         @db.VarChar(20)
+  isPublic         Boolean         @default(false)
+  preferredHours   String?         @db.VarChar(80)
+  preferredMethods ContactMethod[]
+  consentedAt      DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  project ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model ProjectImage {
+  id            String    @id @default(uuid()) @db.Uuid
+  projectId     String    @db.Uuid
+  /// Random directory name on disk. Never sent to clients.
+  storageKey    String    @unique @db.Uuid
+  kind          ImageKind @default(BEFORE)
+  alt           String?   @db.VarChar(200)
+  caption       String?   @db.VarChar(200)
+  width         Int
+  height        Int
+  isCover       Boolean   @default(false)
+  sortOrder     Int       @default(0)
+  hiddenAt      DateTime?
+  hiddenReason  String?   @db.VarChar(500)
+  beforeImageId String?   @db.Uuid
+  requirementId String?   @db.Uuid
+  updateId      String?   @db.Uuid
+  createdAt     DateTime  @default(now())
+
+  project     ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  beforeImage ProjectImage?         @relation("BeforeAfter", fields: [beforeImageId], references: [id], onDelete: SetNull)
+  afterImages ProjectImage[]        @relation("BeforeAfter")
+  requirement Requirement?          @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  update      ProjectUpdate?        @relation(fields: [updateId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, sortOrder])
+  @@index([requirementId])
+  @@index([updateId])
+}
+
+// ------------------------------------------------------------ requirements
+
+model RequirementCategory {
+  id          String           @id @default(uuid()) @db.Uuid
+  slug        String           @unique @db.VarChar(80)
+  name        String           @db.VarChar(80)
+  type        RequirementType
+  group       HelpGroup
+  defaultUnit MeasurementUnit?
+  /// Shown next to every need in this category.
+  safetyNote  String?          @db.VarChar(500)
+  sortOrder   Int              @default(0)
+  isActive    Boolean          @default(true)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  requirements Requirement[]
+
+  @@index([type, isActive, sortOrder])
+}
+
+/// One table for materials and services; `type` is the discriminator. Details that only make sense
+/// for one of them are in MaterialDetail and ServiceDetail.
+model Requirement {
+  id                String            @id @default(uuid()) @db.Uuid
+  projectId         String            @db.Uuid
+  categoryId        String            @db.Uuid
+  type              RequirementType
+  title             String            @db.VarChar(90)
+  description       String?           @db.VarChar(1000)
+  requiredQuantity  Decimal?          @db.Decimal(12, 3)
+  /// Always equal to the sum of confirmed contributions. Recalculated, never incremented.
+  confirmedQuantity Decimal           @default(0) @db.Decimal(12, 3)
+  unit              MeasurementUnit?
+  priority          Priority          @default(NORMAL)
+  urgencyStatus     UrgencyStatus     @default(NOT_REQUESTED)
+  urgencyCriterion  UrgencyCriterion?
+  status            RequirementStatus @default(OPEN)
+  searchText        String            @default("")
+  fulfilledAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  project       ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category      RequirementCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  material      MaterialDetail?
+  service       ServiceDetail?
+  images        ProjectImage[]
+  offers        AssistanceOffer[]
+  contributions Contribution[]
+  updates       ProjectUpdate[]
+
+  @@index([projectId, type, status])
+  @@index([type, status, categoryId])
+  @@index([status, priority(sort: Desc), createdAt(sort: Desc)])
+  @@index([urgencyStatus])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "Requirement_searchText_trgm")
+}
+
+model MaterialDetail {
+  requirementId  String            @id @db.Uuid
+  dimensions     String?           @db.VarChar(120)
+  specifications String?           @db.VarChar(1000)
+  condition      MaterialCondition @default(NEW_OR_REUSABLE)
+
+  requirement Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+}
+
+model ServiceDetail {
+  requirementId          String  @id @db.Uuid
+  estimatedScope         String? @db.VarChar(200)
+  estimatedDuration      String? @db.VarChar(80)
+  workersNeeded          Int?
+  requiredQualifications String? @db.VarChar(200)
+  safetyRestrictions     String? @db.VarChar(500)
+
+  requirement Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+}
+
+// ------------------------------------------------- offers and contributions
+
+/// A message from somebody who wants to help. It never changes quantities.
+model AssistanceOffer {
+  id              String      @id @default(uuid()) @db.Uuid
+  requirementId   String      @db.Uuid
+  projectId       String      @db.Uuid
+  donorUserId     String?     @db.Uuid
+  organizationId  String?     @db.Uuid
+  donorName       String      @db.VarChar(120)
+  donorPhone      String?     @db.VarChar(20)
+  donorEmail      String?     @db.VarChar(254)
+  quantity        Decimal?    @db.Decimal(12, 3)
+  description     String      @db.VarChar(1000)
+  availability    String?     @db.VarChar(200)
+  message         String?     @db.VarChar(1000)
+  status          OfferStatus @default(SUBMITTED)
+  declineReason   String?     @db.VarChar(500)
+  scheduledFor    String?     @db.VarChar(120)
+  /// Lets a donor without an account cancel from the confirmation e-mail.
+  cancelTokenHash String?     @unique
+  /// Set when the donor's personal data was erased, some time after the offer was closed.
+  anonymizedAt    DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  requirement   Requirement           @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  project       ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  donorUser     User?                 @relation(fields: [donorUserId], references: [id], onDelete: SetNull)
+  organization  Organization?         @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  contributions Contribution[]
+  consents      ConsentRecord[]
+
+  @@index([projectId, status, createdAt(sort: Desc)])
+  @@index([requirementId, status])
+  @@index([donorUserId, createdAt(sort: Desc)])
+  @@index([closedAt, anonymizedAt])
+}
+
+/// Help that really arrived, confirmed by the family. The authoritative record of fulfilled quantities.
+model Contribution {
+  id                   String             @id @default(uuid()) @db.Uuid
+  requirementId        String             @db.Uuid
+  projectId            String             @db.Uuid
+  donorUserId          String?            @db.Uuid
+  organizationId       String?            @db.Uuid
+  offerId              String?            @db.Uuid
+  quantity             Decimal?           @db.Decimal(12, 3)
+  completedScope       String?            @db.VarChar(200)
+  completesRequirement Boolean            @default(false)
+  status               ContributionStatus @default(CONFIRMED)
+  /// The family's own note about who helped. Private.
+  donorLabel           String?            @db.VarChar(120)
+  note                 String?            @db.VarChar(500)
+  idempotencyKey       String             @db.Uuid
+  confirmedById        String?            @db.Uuid
+  confirmedAt          DateTime           @default(now())
+  voidedAt             DateTime?
+  voidReason           String?            @db.VarChar(300)
+  createdAt            DateTime           @default(now())
+
+  requirement  Requirement           @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  project      ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  donorUser    User?                 @relation("ContributionDonor", fields: [donorUserId], references: [id], onDelete: SetNull)
+  organization Organization?         @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  offer        AssistanceOffer?      @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  confirmedBy  User?                 @relation("ContributionConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+  updates      ProjectUpdate[]
+
+  @@unique([requirementId, idempotencyKey])
+  @@index([requirementId, status])
+  @@index([projectId, confirmedAt(sort: Desc)])
+  @@index([organizationId, status])
+  @@index([donorUserId])
+  @@index([offerId])
+}
+
+model ProjectUpdate {
+  id             String            @id @default(uuid()) @db.Uuid
+  projectId      String            @db.Uuid
+  type           ProjectUpdateType
+  title          String?           @db.VarChar(200)
+  body           String?           @db.VarChar(2000)
+  requirementId  String?           @db.Uuid
+  contributionId String?           @db.Uuid
+  hiddenAt       DateTime?
+  createdAt      DateTime          @default(now())
+
+  project      ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requirement  Requirement?          @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  contribution Contribution?         @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  images       ProjectImage[]
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([requirementId])
+  @@index([contributionId])
+}
+
+// ---------------------------------------- consent, moderation, oversight
+
+/// What somebody agreed to, which version of the text, and when they changed their mind.
+model ConsentRecord {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String?     @db.Uuid
+  projectId   String?     @db.Uuid
+  offerId     String?     @db.Uuid
+  type        ConsentType
+  version     String      @db.VarChar(20)
+  grantedAt   DateTime    @default(now())
+  withdrawnAt DateTime?
+
+  user    User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  project ReconstructionProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  offer   AssistanceOffer?       @relation(fields: [offerId], references: [id], onDelete: SetNull)
+
+  @@index([userId, type])
+  @@index([projectId, type, withdrawnAt])
+}
+
+model AbuseReport {
+  id              String       @id @default(uuid()) @db.Uuid
+  projectId       String?      @db.Uuid
+  organizationId  String?      @db.Uuid
+  providerId      String?      @db.Uuid
+  reason          ReportReason
+  description     String       @db.VarChar(2000)
+  reporterContact String?      @db.VarChar(150)
+  status          ReportStatus @default(OPEN)
+  resolution      String?      @db.VarChar(1000)
+  handledById     String?      @db.Uuid
+  handledAt       DateTime?
+  createdAt       DateTime     @default(now())
+
+  project      ReconstructionProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  organization Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  provider     HelpProvider?          @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  handledBy    User?                  @relation(fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([projectId, status])
+}
+
+model ModerationRecord {
+  id           String           @id @default(uuid()) @db.Uuid
+  projectId    String           @db.Uuid
+  moderatorId  String?          @db.Uuid
+  action       ModerationAction
+  /// Shown to the owner.
+  reason       String?          @db.VarChar(1000)
+  /// Shown only to administrators.
+  internalNote String?          @db.VarChar(1000)
+  createdAt    DateTime         @default(now())
+
+  project   ReconstructionProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  moderator User?                 @relation(fields: [moderatorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+}
+
+/// Outbox of transactional e-mail. Written together with the event that caused the message.
+model Notification {
+  id             String             @id @default(uuid()) @db.Uuid
+  userId         String?            @db.Uuid
+  recipientEmail String             @db.VarChar(254)
+  type           NotificationType
+  /// Only what the message needs. Emptied as soon as the message has been sent.
+  payload        Json               @default("{}")
+  status         NotificationStatus @default(PENDING)
+  attempts       Int                @default(0)
+  nextAttemptAt  DateTime           @default(now())
+  lastError      String?            @db.VarChar(500)
+  sentAt         DateTime?
+  createdAt      DateTime           @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@index([userId, type, createdAt(sort: Desc)])
+}
+
+/// Append-only: a trigger refuses UPDATE and DELETE. `actorId` is deliberately not a foreign key, so
+/// the log survives the accounts it mentions.
+/// One visit: what the same device opened without a break of half an hour. There is no cookie, so a
+/// device is recognized by its address and browser. Deleted after RETENTION_DAYS.visits.
+model Visit {
+  id          BigInt      @id @default(autoincrement())
+  startedAt   DateTime    @default(now())
+  lastSeenAt  DateTime    @default(now())
+  ipAddress   String      @db.VarChar(45)
+  /// ISO 3166-1, from a list on our own server.
+  country     String?     @db.Char(2)
+  device      VisitDevice
+  browser     String      @db.VarChar(40)
+  system      String      @db.VarChar(40)
+  source      VisitSource
+  /// Host of the previous site, if it is one without its own source.
+  referrer    String?     @db.VarChar(253)
+  landingPath String      @db.VarChar(300)
+  pageViews   Int         @default(1)
+
+  @@index([startedAt(sort: Desc)])
+  @@index([ipAddress, lastSeenAt(sort: Desc)])
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(80)
+  entityType String   @db.VarChar(40)
+  entityId   String?  @db.Uuid
+  metadata   Json?
+  requestId  String?  @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([entityId])
+  @@index([actorId])
+  @@index([action])
+}

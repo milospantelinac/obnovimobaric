@@ -1,0 +1,13 @@
+#!/bin/sh
+# The image reads this file before it fills in the templates.
+
+mkdir -p /tmp/conf.d
+
+SITE_URL="${SITE_URL:-http://localhost:8080}"
+SITE_URL="${SITE_URL%/}"
+SITE_HOST="${SITE_URL#*://}"
+SITE_HOST="${SITE_HOST%%[:/]*}"
+export SITE_URL SITE_HOST
+
+# Only these two. Everything else with a dollar sign belongs to nginx.
+export NGINX_ENVSUBST_FILTER='^SITE_(URL|HOST)$'

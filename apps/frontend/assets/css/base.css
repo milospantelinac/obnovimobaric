@@ -1,0 +1,92 @@
+html {
+  color-scheme: light;
+  scroll-padding-top: 1.5rem;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  overflow-wrap: break-word; /* Long words with enlarged text on a small phone. */
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (width >= 48rem) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  word-spacing: 0.06em; /* Manrope's own space is narrow, and small headings ran together. */
+  text-wrap: balance;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+button,
+summary,
+label,
+select {
+  cursor: pointer;
+}
+
+:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-forest-dark);
+  outline-offset: 2px;
+}
+
+/* A heading receives focus after navigation, so that a screen reader starts from it. */
+h1:focus,
+main:focus {
+  outline: none;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--color-white);
+}
+
+::selection {
+  background-color: var(--color-forest);
+  color: var(--color-white);
+}
+
+/*
+ * Safari before 15.4 doesn't know this element, so it wouldn't hide a closed window. It would lie over
+ * the whole page, and no button could be pressed. An open one has to be lifted above the page there.
+ */
+dialog:not([open]) {
+  display: none;
+}
+
+dialog[open] {
+  z-index: 50;
+}
+
+dialog::backdrop {
+  background-color: rgb(38 50 42 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

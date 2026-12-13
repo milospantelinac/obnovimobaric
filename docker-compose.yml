@@ -1,0 +1,142 @@
+# Development on your own computer:
+#
+#   docker compose up --build
+#
+# The site is then at http://localhost:8080 and its messages arrive at http://localhost:8025. Changes
+# in the source files are visible after a moment. Nothing has to be configured. To change a port or to
+# start without demo data, copy .env.example to .env.
+#
+# This file is not for a public server: passwords are known to everybody and there are no limits.
+# See docs/deployment.md and docker-compose.prod.yml for that.
+name: obnovimo-dev
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: apps/backend/Dockerfile
+    target: development
+  image: obnovimo-dev-backend
+  volumes:
+    - ./apps/backend/src:/app/apps/backend/src
+    - ./apps/backend/prisma:/app/apps/backend/prisma
+    - ./packages/shared/src:/app/packages/shared/src
+    # Written by Prisma inside the container, so it doesn't mix with files on this computer.
+    - /app/apps/backend/src/generated
+    - uploads:/data/uploads
+
+x-backend-environment: &backend-environment
+  NODE_ENV: development
+  DATABASE_URL: postgresql://obnovimo:obnovimo@postgres:5432/obnovimo
+  SITE_URL: http://localhost:${WEB_PORT:-8080}
+  AUTH_SECRET: dev-only-secret-that-everybody-knows-0123456789
+  UPLOAD_DIR: /data/uploads
+  SMTP_HOST: mailpit
+  SMTP_PORT: 1025
+  MAIL_FROM: Obnovimo Barič <ne-odgovaraj@obnovimobaric.test>
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  # The browser tests open more pages in a minute than a person does.
+  RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-false}
+  # Changes made in Windows don't reach a container as events, so the files are checked regularly.
+  TSC_WATCHFILE: DynamicPriorityPolling
+  TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: obnovimo
+      POSTGRES_PASSWORD: obnovimo
+      POSTGRES_DB: obnovimo
+    volumes:
+      - database:/var/lib/postgresql
+    ports:
+      - '127.0.0.1:${DB_PORT:-5433}:5432'
+    healthcheck:
+      # Over TCP, because the server that prepares an empty database answers only on the socket.
+      test: ['CMD', 'pg_isready', '--host=127.0.0.1', '--username=obnovimo', '--dbname=obnovimo']
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  # Tables, categories and, unless DEMO_DATA is "false", made-up families. Runs once and stops.
+  setup:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+      DEMO_DATA: ${DEMO_DATA:-true}
+    command: ['sh', 'apps/backend/scripts/development-setup.sh']
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    environment:
+      <<: *backend-environment
+    init: true
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:4000/api/v1/health/ready']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+      target: development
+    image: obnovimo-dev-frontend
+    init: true
+    environment:
+      NUXT_API_URL: http://backend:4000
+      NUXT_PUBLIC_SITE_URL: http://localhost:${WEB_PORT:-8080}
+      NUXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      NUXT_PUBLIC_OPERATOR_NAME: ${OPERATOR_NAME:-}
+      NUXT_PUBLIC_REPOSITORY_URL: ${REPOSITORY_URL:-}
+      CHOKIDAR_USEPOLLING: 'true'
+      CHOKIDAR_INTERVAL: '400'
+      TSC_WATCHFILE: DynamicPriorityPolling
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingDynamicPriorityPolling
+    volumes:
+      - ./apps/frontend:/app/apps/frontend
+      - ./packages/shared/src:/app/packages/shared/src
+      # These belong to the container, not to this computer.
+      - /app/apps/frontend/node_modules
+      - /app/apps/frontend/.nuxt
+    healthcheck:
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:3000/healthz']
+      interval: 5s
+      timeout: 10s
+      retries: 60
+
+  nginx:
+    build: infrastructure/nginx
+    image: obnovimo-dev-nginx
+    # At once. nginx would otherwise wait for pages that are open, because they listen for changes.
+    stop_signal: SIGTERM
+    environment:
+      SITE_URL: http://localhost:${WEB_PORT:-8080}
+      NGINX_ENVSUBST_TEMPLATE_DIR: /etc/nginx/templates/development
+      NGINX_ENTRYPOINT_QUIET_LOGS: 1
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:8080'
+    depends_on:
+      - backend
+      - frontend
+
+  # Catches every message, so nothing ever leaves this computer.
+  mailpit:
+    image: axllent/mailpit:v1.35.0
+    environment:
+      MP_MAX_MESSAGES: 1000
+    ports:
+      - '127.0.0.1:${MAIL_PORT:-8025}:8025'
+
+volumes:
+  database:
+  uploads:
