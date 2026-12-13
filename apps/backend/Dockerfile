@@ -9,7 +9,7 @@
 # tools         has the Prisma command line tool, for migrations
 # development   builds again after every change
 
-FROM node:24.24.0-alpine AS base
+FROM node:26.15.0-alpine AS base
 WORKDIR /app
 # Prisma looks for openssl to find out which build of its migration engine it needs.
 RUN apk add --no-cache openssl
@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/root/.npm \
   && npm install --omit=dev --omit=peer -w @obnovimo/shared -w @obnovimo/backend
 
 
-FROM node:24.24.0-alpine AS production
+FROM node:26.15.0-alpine AS production
 ENV NODE_ENV=production UPLOAD_DIR=/data/uploads
 # A running server has no use for package managers.
 RUN rm -rf /usr/local/lib/node_modules /opt/yarn* \
