@@ -3,7 +3,7 @@
 # The only container that can be reached from outside. It runs without root, so it listens on 8080
 # and 8443, which Docker publishes as 80 and 443.
 
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine
 USER root
 # openssl makes the temporary certificate (entrypoint/30-certificate.sh). GNU sed passes on every line
 # at once (entrypoint/10-logs.sh), which the one from Alpine can't do.
