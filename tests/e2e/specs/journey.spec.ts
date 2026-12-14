@@ -30,6 +30,13 @@ test('a family reports damage, receives help and finishes the rebuilding', async
     await page.getByRole('checkbox', { name: /privatnost/i }).check();
     await picture(page, 'nalog');
     await page.getByRole('button', { name: 'Otvori nalog i nastavi' }).click();
+    await expect(page).toHaveURL(/\/potvrdite-email/);
+    await picture(page, 'potvrdite-adresu');
+    const done = page.getByRole('button', { name: 'Potvrdio/la sam adresu' });
+    await done.click();
+    await expect(page.getByText('Adresa još nije potvrđena')).toBeVisible();
+    await confirmAddress(page, family.email);
+    await done.click();
     await expect(page.getByRole('heading', { name: 'Ko prima pomoć?' })).toBeVisible();
   });
 
@@ -99,11 +106,7 @@ test('a family reports damage, receives help and finishes the rebuilding', async
     await expect(page).toHaveURL(/\/pregled$/);
   });
 
-  await test.step('6. review, after the address is confirmed', async () => {
-    await expect(page.getByText('Prvo potvrdite adresu e-pošte')).toBeVisible();
-    await picture(page, 'pregled-bez-potvrde');
-    await confirmAddress(page, family.email);
-    await page.getByRole('button', { name: 'Potvrđeno je, proveri' }).click();
+  await test.step('6. review', async () => {
     const send = page.getByRole('button', { name: 'Pošalji prijavu na pregled' });
     await expect(send).toBeVisible();
 

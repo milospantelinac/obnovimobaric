@@ -20,7 +20,9 @@ async function onRegistered(user: SessionUser): Promise<void> {
       : user.roles.includes('PROVIDER')
         ? '/nalog/nudim-pomoc'
         : '/nalog';
-  await navigateTo(safeReturnPath(route.query.nastavi, start), { replace: true });
+  await navigateTo(confirmAddressPage(safeReturnPath(route.query.nastavi, start)), {
+    replace: true,
+  });
 }
 
 usePageSeo({

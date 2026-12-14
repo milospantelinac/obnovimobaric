@@ -18,6 +18,11 @@ export function isPrivatePath(path: string): boolean {
   return isWithin(path, '/nalog') || isWithin(path, '/admin') || /^\/prijavi-stetu\/./.test(path);
 }
 
+/** Where an account waits until its address is confirmed. */
+export function confirmAddressPage(next: string): { path: string; query: { nastavi: string } } {
+  return { path: '/potvrdite-email', query: { nastavi: next } };
+}
+
 export function firstQueryValue(value: unknown): string {
   const first: unknown = Array.isArray(value) ? value[0] : value;
   return typeof first === 'string' ? first : '';

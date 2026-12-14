@@ -35,6 +35,11 @@ const showsForm = computed(() => unfinished.value.length === 0 || startsAnother.
 
 async function loadOwn(): Promise<void> {
   if (!session.user || session.isAdmin) return;
+  // A new account confirms its address before the first step.
+  if (!session.user.emailVerified) {
+    await navigateTo(confirmAddressPage('/prijavi-stetu'));
+    return;
+  }
   // Both only make things easier. If they fail, a new application can still be started.
   const [own, profile] = await Promise.all([
     api.projects.mine().catch(() => []),
