@@ -64,7 +64,8 @@
 }
 
 /* A message at the bottom must not hide the button that somebody reaches with the keyboard. */
-html:has(.notice) {
+html:has(.notice),
+html:has(.cookie-notice) {
   scroll-padding-bottom: 8rem;
 }
 

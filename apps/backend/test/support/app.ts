@@ -94,6 +94,8 @@ export async function startApp(env: Record<string, string> = {}): Promise<TestAp
     UPLOAD_DIR: uploadDir,
     LOG_LEVEL: 'silent',
     BACKGROUND_JOBS_ENABLED: 'false',
+    // Solved and checked in captcha.spec.ts.
+    CAPTCHA_ENABLED: 'false',
     ...env,
   });
 

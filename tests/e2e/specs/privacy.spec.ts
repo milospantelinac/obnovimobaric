@@ -106,13 +106,25 @@ test('a family asks for its account to be deleted, and changes its mind', async 
     .not.toBe(404);
 });
 
-test('visitors get no cookies', async ({ page, context }) => {
-  for (const address of ['/', '/projekti', '/materijal', '/prijava', '/prijavi-stetu']) {
-    await page.goto(address);
-    await expect(page.locator('html[data-ready]')).toBeAttached();
-  }
-  expect(await context.cookies()).toEqual([]);
-  const stored = await page.evaluate(() => Object.keys({ ...localStorage, ...sessionStorage }));
-  // How far somebody has scrolled, for the "back" button. Gone when the tab is closed.
-  expect(stored.filter((key) => key !== 'vue-router:scroll')).toEqual([]);
+test.describe('somebody who is here for the first time', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('gets no cookies, and a notice that stays closed', async ({ page, context }) => {
+    await page.goto('/');
+    const notice = page.getByRole('region', { name: 'Obaveštenje o kolačićima' });
+    await expect(notice).toBeVisible();
+    await picture(page, 'obavestenje-o-kolacicima');
+    await notice.getByRole('button', { name: 'U redu' }).click();
+    await expect(notice).toBeHidden();
+
+    for (const address of ['/', '/projekti', '/materijal', '/prijava', '/prijavi-stetu']) {
+      await page.goto(address);
+      await expect(page.locator('html[data-ready]')).toBeAttached();
+      await expect(notice).toBeHidden();
+    }
+    expect(await context.cookies()).toEqual([]);
+    const stored = await page.evaluate(() => Object.keys({ ...localStorage, ...sessionStorage }));
+    // How far somebody has scrolled, for the "back" button. Gone when the tab is closed.
+    expect(stored.filter((key) => key !== 'vue-router:scroll')).toEqual(['ob_cookie_notice']);
+  });
 });

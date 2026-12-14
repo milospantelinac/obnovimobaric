@@ -74,9 +74,13 @@ my password" doesn't say anything.
 **Visitors don't need an account to see a number.** An account would stop more helpers than scrapers. The text
 to which families agree says clearly that anybody can copy the number.
 
-**There is no CAPTCHA.** It would send visitors' data to another company and stop people who don't see
-well. Instead there are limits, a hidden field that only programs fill in, and administrators who read every
-project before it is published.
+**The CAPTCHA is our own.** The usual ones send visitors' data to another company and stop people who don't see
+well. Here the browser gets a small calculation from our server as soon as somebody touches a form, and the API accepts
+a form only with its result (`apps/backend/src/captcha`). Each result is valid once, for ten minutes. People have
+nothing to click or to read. It stops simple programs and makes thousands of requests expensive. **It can't tell a
+person from a program that controls a real browser**, so the limits, the hidden field that only programs fill in, and the
+administrators who read every project before it is published are still needed. Search and filters have no CAPTCHA: they
+send nothing and have to work without scripts.
 
 ### What the limits can't do
 

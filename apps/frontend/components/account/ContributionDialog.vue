@@ -207,6 +207,7 @@ function onSent(): void {
         :rows="2"
         :maxlength="500"
       />
+      <UiCaptcha />
       <UiButton
         type="submit"
         size="lg"

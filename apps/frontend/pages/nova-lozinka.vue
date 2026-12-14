@@ -46,6 +46,7 @@ usePageSeo({ title: 'Nova lozinka', description: 'Postavite novu lozinku.', noin
             :hint="`Najmanje ${LIMITS.password.min} znakova. Najlakše se pamti nekoliko nepovezanih reči.`"
             autocomplete="new-password"
           />
+          <UiCaptcha />
           <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
             Sačuvaj novu lozinku
           </UiButton>

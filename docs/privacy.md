@@ -40,7 +40,10 @@ address and what the browser says about itself. The country comes from a list on
 anywhere. Not recorded: private pages, search words and anything else after `?`, bots, administrators, and who was
 signed in. An IP address is personal data, so this is in the privacy policy, and a lawyer should look at it.
 
-Visitors get no cookies at all. Whoever signs in gets three that are necessary, so no cookie banner is needed.
+Visitors get no cookies at all. Whoever signs in gets three that are necessary, so nobody has to be asked for consent. A
+notice at the bottom of the page says so, and the browser remembers in its own storage (`ob_cookie_notice`) that it was closed.
+If the site ever gets cookies for statistics or advertising, the notice isn't enough: people have to be able to refuse them
+just as easily, and nothing may be set before they agree.
 The buttons for Facebook, Viber and WhatsApp are ordinary links, so those companies learn something only when somebody
 presses them.
 

@@ -54,6 +54,7 @@ function onSent(): void {
       optional
       :maxlength="80"
     />
+    <UiCaptcha />
     <UiButton type="submit" :loading="form.isSubmitting.value">Sačuvaj</UiButton>
   </UiForm>
 </template>

@@ -3,6 +3,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { PersonalDataExport, SessionUser, UserProfile } from '@obnovimo/shared';
 import { requestDeletionSchema, updateProfileSchema, type z } from '@obnovimo/shared/schemas';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser } from '../common/http/decorators.js';
 import { HOUR } from '../common/http/rate-limit.js';
 import { ApiResult } from '../common/openapi/api-result.js';
@@ -23,6 +24,7 @@ class UsersController {
     return this.users.getProfile(user);
   }
 
+  @Captcha()
   @Put()
   @ApiOperation({
     summary: 'Change private account details',
@@ -46,6 +48,7 @@ class UsersController {
   }
 
   @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
   @Post('deletion')
   @HttpCode(200)
   @ApiOperation({

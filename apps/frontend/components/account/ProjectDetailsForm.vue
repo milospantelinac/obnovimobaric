@@ -156,6 +156,7 @@ const needsExpert = computed(() =>
       </div>
     </details>
 
+    <UiCaptcha />
     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <UiButton type="submit" size="lg" :loading="form.isSubmitting.value">{{
         submitLabel

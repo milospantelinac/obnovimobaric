@@ -1,4 +1,5 @@
 import { createApi } from '~/services/api';
+import { takeCaptcha } from '~/services/captcha';
 import { createHttpClient, type HttpOptions } from '~/services/http';
 import { csrfToken, mayHaveSession, renewSession } from '~/services/session';
 
@@ -20,6 +21,7 @@ export default defineNuxtPlugin(() => {
           const token = method === 'GET' ? null : csrfToken();
           return token ? { 'X-CSRF-Token': token } : {};
         },
+        captcha: takeCaptcha,
         renewSession: async () => {
           if (await renewSession('/api/v1')) return true;
           // The server removes the cookies when a session is really over. If they are still here, it

@@ -16,6 +16,7 @@ interface Operation {
 
 /** Everything that works without an account. A new entry here has to be a conscious decision. */
 const PUBLIC = new Set([
+  'GET /captcha',
   'GET /categories',
   'GET /health',
   'GET /health/ready',

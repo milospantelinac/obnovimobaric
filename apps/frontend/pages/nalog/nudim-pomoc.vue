@@ -198,6 +198,7 @@ async function remove(): Promise<void> {
           required
         />
       </div>
+      <UiCaptcha />
       <UiButton
         type="submit"
         size="lg"

@@ -119,6 +119,7 @@ usePageSeo({
               optional
               :maxlength="150"
             />
+            <UiCaptcha />
             <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
               Pošalji prijavu
             </UiButton>

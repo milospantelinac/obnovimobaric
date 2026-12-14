@@ -110,6 +110,7 @@ function onSent(): void {
         </div>
       </fieldset>
 
+      <UiCaptcha />
       <UiButton type="submit" :loading="form.isSubmitting.value">Sačuvaj</UiButton>
     </UiForm>
   </UiDialog>

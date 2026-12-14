@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Values extends object">
 import { type Form, FORM_KEY } from '~/composables/useForm';
+import { prepareCaptcha } from '~/services/captcha';
 
 const props = defineProps<{ form: Form<Values> }>();
 const emit = defineEmits<{ sent: [] }>();
@@ -23,6 +24,7 @@ watch(props.form.failures, async () => {
       return isBefore ? -1 : 1;
     });
   await nextTick();
+  // The summary is a part of the form, so its focus also prepares the next CAPTCHA.
   summary.value?.focus();
 });
 watch(props.form.isSubmitting, (isSubmitting) => {
@@ -55,7 +57,13 @@ function focusField(path: string): void {
 
 <template>
   <!-- method="post" keeps typed data out of the address bar even if scripts haven't loaded yet. -->
-  <form method="post" novalidate @submit.prevent="onSubmit" @focusin.once="form.preload()">
+  <form
+    method="post"
+    novalidate
+    @submit.prevent="onSubmit"
+    @focusin.once="form.preload()"
+    @focusin="prepareCaptcha"
+  >
     <!-- Plain text only: with scripts on, a browser doesn't parse elements inside <noscript>. -->
     <noscript class="border-amber bg-amber-soft rounded-surface mb-6 block border p-4"
       >Za slanje ovog obrasca potrebno je da u pregledaču uključite JavaScript.</noscript

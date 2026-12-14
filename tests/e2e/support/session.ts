@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { captchaHeader } from './captcha.js';
 import type { Person } from './people.js';
 
 const origin = (): string => {
@@ -14,7 +15,7 @@ const origin = (): string => {
 export async function beSignedIn(page: Page, person: Person): Promise<void> {
   const response = await page.request.post('/api/v1/auth/login', {
     data: { email: person.email, password: person.password },
-    headers: { origin: origin() },
+    headers: { origin: origin(), ...(await captchaHeader(page.request)) },
   });
   expect(response.status(), `signing in ${person.email}`).toBe(200);
 }

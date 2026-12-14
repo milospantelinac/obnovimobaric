@@ -323,6 +323,7 @@ const title = computed(() => {
         </div>
       </details>
 
+      <UiCaptcha />
       <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <UiButton
           type="submit"

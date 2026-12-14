@@ -48,6 +48,7 @@ import {
   type z,
 } from '@obnovimo/shared/schemas';
 import { memoryStorage } from 'multer';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { AppError } from '../common/errors/app-error.js';
 import { type AuthContext, CurrentUser, Public } from '../common/http/decorators.js';
 import { ID, ID_OR_SLUG } from '../common/http/params.js';
@@ -133,6 +134,7 @@ export class ProjectsController {
     return this.contacts.reveal(id);
   }
 
+  @Captcha()
   @Post()
   @ApiOperation({ summary: 'Start a project. It stays private until it has been reviewed' })
   @ApiResult('OwnerProject', { status: 201 })
@@ -150,6 +152,7 @@ export class ProjectsController {
     return this.projects.getOwn(user, id);
   }
 
+  @Captcha()
   @Put(':id')
   @ApiOperation({ summary: 'Save the description. Unfinished drafts are accepted' })
   @ApiResult('OwnerProject')
@@ -161,6 +164,7 @@ export class ProjectsController {
     return this.projects.updateDetails(user, id, data);
   }
 
+  @Captcha()
   @Post(':id/transition')
   @HttpCode(200)
   @ApiOperation({ summary: 'Submit, start, complete, hide, show again or archive a project' })
@@ -181,6 +185,7 @@ export class ProjectsController {
     await this.projects.deleteDraft(user, id);
   }
 
+  @Captcha()
   @Put(':id/contact')
   @ApiOperation({ summary: 'Public contact details, and the consent to show a phone number' })
   @ApiResult('OwnerProject')
@@ -215,6 +220,7 @@ export class ProjectsController {
     return this.updates.listOwn(user, id, query);
   }
 
+  @Captcha()
   @Post(':id/updates')
   @ApiOperation({ summary: 'Publish news about the rebuilding' })
   @ApiResult('PublicProjectUpdate', { status: 201 })
@@ -293,6 +299,7 @@ export class ProjectImagesController {
     return this.images.reorder(user, id, data);
   }
 
+  @Captcha()
   @Patch(':imageId')
   @ApiOperation({ summary: 'Describe a photograph, or pair it with the one taken before' })
   @ApiResult('OwnerImage')

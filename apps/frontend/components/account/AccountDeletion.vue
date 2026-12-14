@@ -82,6 +82,7 @@ function onSent(): void {
           label="Potvrdite lozinkom"
           autocomplete="current-password"
         />
+        <UiCaptcha />
         <div class="flex flex-col gap-3 sm:flex-row">
           <UiButton type="submit" variant="danger" :loading="form.isSubmitting.value"
             >Obriši nalog</UiButton

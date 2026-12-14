@@ -30,6 +30,7 @@ import {
 } from '@obnovimo/shared/schemas';
 import type { Response } from 'express';
 import { memoryStorage } from 'multer';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { AppError } from '../common/errors/app-error.js';
 import { type AuthContext, CurrentUser, OptionalUser, Public } from '../common/http/decorators.js';
 import { SLUG } from '../common/http/params.js';
@@ -62,6 +63,7 @@ class OrganizationsController {
     return this.organizations.getOwn(user);
   }
 
+  @Captcha()
   @Put('mine')
   @ApiOperation({
     summary: 'Create or change the profile',

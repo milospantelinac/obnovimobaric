@@ -60,6 +60,7 @@ usePageSeo({
               >Zaboravili ste lozinku?</NuxtLink
             >
           </div>
+          <UiCaptcha />
           <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
             Prijavi se
           </UiButton>

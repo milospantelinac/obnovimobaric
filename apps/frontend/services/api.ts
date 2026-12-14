@@ -85,20 +85,22 @@ export function createApi(http: HttpClient) {
     statistics: () => http.get<PublicStatistics>('/statistics'),
     categories: (type?: RequirementType) =>
       http.get<CategoryInfo[]>('/categories', { type: type?.toLowerCase() }),
-    report: (input: ReportInput) => http.post('/reports', input),
+    report: (input: ReportInput) => http.form.post('/reports', input),
     visit: (input: VisitInput) => http.post('/visits', input),
 
     auth: {
       me: () => http.get<SessionUser>('/auth/me'),
-      register: (input: RegisterInput) => http.post<SessionUser>('/auth/register', input),
-      login: (input: LoginInput) => http.post<SessionUser>('/auth/login', input),
+      register: (input: RegisterInput) => http.form.post<SessionUser>('/auth/register', input),
+      login: (input: LoginInput) => http.form.post<SessionUser>('/auth/login', input),
       logout: () => http.post('/auth/logout'),
       verifyEmail: (token: string) => http.post('/auth/verify-email', { token }),
       resendVerification: () => http.post('/auth/resend-verification'),
-      changeEmail: (input: ChangeEmailInput) => http.post<SessionUser>('/auth/change-email', input),
-      forgotPassword: (email: string) => http.post('/auth/forgot-password', { email }),
-      resetPassword: (input: ResetPasswordInput) => http.post('/auth/reset-password', input),
-      changePassword: (input: ChangePasswordInput) => http.post('/auth/change-password', input),
+      changeEmail: (input: ChangeEmailInput) =>
+        http.form.post<SessionUser>('/auth/change-email', input),
+      forgotPassword: (email: string) => http.form.post('/auth/forgot-password', { email }),
+      resetPassword: (input: ResetPasswordInput) => http.form.post('/auth/reset-password', input),
+      changePassword: (input: ChangePasswordInput) =>
+        http.form.post('/auth/change-password', input),
       sessions: () => http.get<SessionInfo[]>('/auth/sessions'),
       endSession: (id: string) => http.delete(`/auth/sessions/${id}`),
       endOtherSessions: () => http.delete('/auth/sessions'),
@@ -106,10 +108,10 @@ export function createApi(http: HttpClient) {
 
     users: {
       me: () => http.get<UserProfile>('/users/me'),
-      update: (input: UpdateProfileInput) => http.put<UserProfile>('/users/me', input),
+      update: (input: UpdateProfileInput) => http.form.put<UserProfile>('/users/me', input),
       exportData: () => http.get<PersonalDataExport>('/users/me/export'),
       requestDeletion: (password: string) =>
-        http.post<SessionUser>('/users/me/deletion', { password }),
+        http.form.post<SessionUser>('/users/me/deletion', { password }),
       cancelDeletion: () => http.delete<SessionUser>('/users/me/deletion'),
     },
 
@@ -123,19 +125,19 @@ export function createApi(http: HttpClient) {
 
       mine: () => http.get<OwnerProjectSummary[]>('/projects/mine'),
       manage: (id: string) => http.get<OwnerProject>(`/projects/${id}/manage`),
-      create: (input: CreateProjectInput) => http.post<OwnerProject>('/projects', input),
+      create: (input: CreateProjectInput) => http.form.post<OwnerProject>('/projects', input),
       update: (id: string, input: ProjectDraftInput) =>
-        http.put<OwnerProject>(`/projects/${id}`, input),
+        http.form.put<OwnerProject>(`/projects/${id}`, input),
       deleteDraft: (id: string) => http.delete(`/projects/${id}`),
       transition: (id: string, input: ProjectActionInput) =>
-        http.post<OwnerProject>(`/projects/${id}/transition`, input),
+        http.form.post<OwnerProject>(`/projects/${id}/transition`, input),
       updateContact: (id: string, input: ProjectContactInput) =>
-        http.put<OwnerProject>(`/projects/${id}/contact`, input),
+        http.form.put<OwnerProject>(`/projects/${id}/contact`, input),
       withdrawPhone: (id: string) => http.delete<OwnerProject>(`/projects/${id}/contact/phone`),
       ownUpdates: (id: string, page: number) =>
         http.get<Paginated<OwnerProjectUpdate>>(`/projects/${id}/manage/updates`, { page }),
       addUpdate: (id: string, input: ProjectUpdateInput) =>
-        http.post<PublicProjectUpdate>(`/projects/${id}/updates`, input),
+        http.form.post<PublicProjectUpdate>(`/projects/${id}/updates`, input),
       deleteUpdate: (id: string, updateId: string) =>
         http.delete(`/projects/${id}/updates/${updateId}`),
       offers: (id: string, page: number) =>
@@ -148,7 +150,7 @@ export function createApi(http: HttpClient) {
       orderImages: (id: string, input: OrderImagesInput) =>
         http.put<OwnerImage[]>(`/projects/${id}/images/order`, input),
       updateImage: (id: string, imageId: string, input: UpdateImageInput) =>
-        http.patch<OwnerImage>(`/projects/${id}/images/${imageId}`, input),
+        http.form.patch<OwnerImage>(`/projects/${id}/images/${imageId}`, input),
       deleteImage: (id: string, imageId: string) =>
         http.delete(`/projects/${id}/images/${imageId}`),
     },
@@ -161,15 +163,15 @@ export function createApi(http: HttpClient) {
       materialSummary: () => http.get<CategorySummary[]>('/requirements/materials/summary'),
       serviceSummary: () => http.get<CategorySummary[]>('/requirements/services/summary'),
       create: (projectId: string, input: RequirementInput) =>
-        http.post<OwnerRequirement>(`/projects/${projectId}/requirements`, input),
+        http.form.post<OwnerRequirement>(`/projects/${projectId}/requirements`, input),
       update: (id: string, input: RequirementInput) =>
-        http.put<OwnerRequirement>(`/requirements/${id}`, input),
+        http.form.put<OwnerRequirement>(`/requirements/${id}`, input),
       delete: (id: string) => http.delete(`/requirements/${id}`),
       cancel: (id: string) => http.post<OwnerRequirement>(`/requirements/${id}/cancel`),
       reopen: (id: string) => http.post<OwnerRequirement>(`/requirements/${id}/reopen`),
-      offer: (id: string, input: OfferInput) => http.post(`/requirements/${id}/offers`, input),
+      offer: (id: string, input: OfferInput) => http.form.post(`/requirements/${id}/offers`, input),
       confirm: (id: string, input: ConfirmContributionInput) =>
-        http.post<OwnerContribution>(`/requirements/${id}/contributions`, input),
+        http.form.post<OwnerContribution>(`/requirements/${id}/contributions`, input),
     },
 
     offers: {
@@ -177,18 +179,19 @@ export function createApi(http: HttpClient) {
       cancelByToken: (token: string) => http.post('/offers/cancel', { token }),
       cancel: (id: string) => http.post(`/offers/${id}/cancel`),
       respond: (id: string, input: RespondToOfferInput) =>
-        http.post<OwnerOffer>(`/offers/${id}/respond`, input),
+        http.form.post<OwnerOffer>(`/offers/${id}/respond`, input),
     },
 
     voidContribution: (id: string, reason: string) =>
-      http.post<OwnerContribution>(`/contributions/${id}/void`, { reason }),
+      http.form.post<OwnerContribution>(`/contributions/${id}/void`, { reason }),
 
     organizations: {
       list: (page: number) => http.get<Paginated<OrganizationCard>>('/organizations', { page }),
       get: (slug: string) =>
         http.get<PublicOrganization>(`/organizations/${encodeURIComponent(slug)}`),
       mine: () => http.get<OwnOrganization>('/organizations/mine'),
-      save: (input: OrganizationInput) => http.put<OwnOrganization>('/organizations/mine', input),
+      save: (input: OrganizationInput) =>
+        http.form.put<OwnOrganization>('/organizations/mine', input),
       uploadLogo: (form: FormData) =>
         http.upload<OwnOrganization>('/organizations/mine/logo', form),
       deleteLogo: () => http.delete<OwnOrganization>('/organizations/mine/logo'),
@@ -199,7 +202,7 @@ export function createApi(http: HttpClient) {
       get: (id: string) => http.get<ProviderCard>(`/providers/${encodeURIComponent(id)}`),
       revealContact: (id: string) => http.post<RevealedContact>(`/providers/${id}/contact/reveal`),
       mine: () => http.get<OwnProvider>('/providers/mine'),
-      save: (input: ProviderInput) => http.put<OwnProvider>('/providers/mine', input),
+      save: (input: ProviderInput) => http.form.put<OwnProvider>('/providers/mine', input),
       setActive: (isActive: boolean) => http.patch<OwnProvider>('/providers/mine', { isActive }),
       remove: () => http.delete('/providers/mine'),
     },
@@ -210,43 +213,43 @@ export function createApi(http: HttpClient) {
       projects: (query: Query) => http.get<Paginated<AdminProjectRow>>('/admin/projects', query),
       project: (id: string) => http.get<AdminProject>(`/admin/projects/${id}`),
       moderate: (id: string, input: ModerateProjectInput) =>
-        http.post<AdminProject>(`/admin/projects/${id}/moderate`, input),
+        http.form.post<AdminProject>(`/admin/projects/${id}/moderate`, input),
       markReviewed: (id: string) => http.post<AdminProject>(`/admin/projects/${id}/reviewed`),
       redact: (id: string, input: RedactProjectInput) =>
-        http.put<AdminProject>(`/admin/projects/${id}/redaction`, input),
+        http.form.put<AdminProject>(`/admin/projects/${id}/redaction`, input),
       removeContact: (id: string, reason: string) =>
-        http.post<AdminProject>(`/admin/projects/${id}/remove-contact`, { reason }),
+        http.form.post<AdminProject>(`/admin/projects/${id}/remove-contact`, { reason }),
       verifyDamage: (id: string, input: DamageVerificationInput) =>
-        http.put<AdminProject>(`/admin/projects/${id}/damage-verification`, input),
+        http.form.put<AdminProject>(`/admin/projects/${id}/damage-verification`, input),
       redactRequirement: (id: string, input: RedactRequirementInput) =>
-        http.put(`/admin/requirements/${id}/redaction`, input),
+        http.form.put(`/admin/requirements/${id}/redaction`, input),
       decideUrgency: (id: string, input: UrgencyDecisionInput) =>
-        http.post(`/admin/requirements/${id}/urgency`, input),
+        http.form.post(`/admin/requirements/${id}/urgency`, input),
       hideImage: (id: string, input: HideContentInput) =>
-        http.post(`/admin/images/${id}/visibility`, input),
+        http.form.post(`/admin/images/${id}/visibility`, input),
       hideUpdate: (id: string, input: HideContentInput) =>
-        http.post(`/admin/updates/${id}/visibility`, input),
+        http.form.post(`/admin/updates/${id}/visibility`, input),
       verifications: (page: number) =>
         http.get<Paginated<AdminVerification>>('/admin/verifications', { page }),
       users: (query: Query) => http.get<Paginated<AdminUserRow>>('/admin/users', query),
       moderateUser: (id: string, input: ModerateUserInput) =>
-        http.post(`/admin/users/${id}/moderate`, input),
+        http.form.post(`/admin/users/${id}/moderate`, input),
       organizations: (query: Query) =>
         http.get<Paginated<AdminOrganization>>('/admin/organizations', query),
       reviewOrganization: (id: string, input: ReviewOrganizationInput) =>
-        http.post(`/admin/organizations/${id}/review`, input),
+        http.form.post(`/admin/organizations/${id}/review`, input),
       providers: (query: Query) => http.get<Paginated<AdminProvider>>('/admin/providers', query),
       reviewProvider: (id: string, input: ReviewOrganizationInput) =>
-        http.post(`/admin/providers/${id}/review`, input),
+        http.form.post(`/admin/providers/${id}/review`, input),
       visits: (query: Query) => http.get<Paginated<AdminVisit>>('/admin/visits', query),
       visitSummary: (query: Query) => http.get<VisitSummary>('/admin/visits/summary', query),
       categories: () => http.get<AdminCategory[]>('/admin/categories'),
-      createCategory: (input: CategoryInput) => http.post('/admin/categories', input),
+      createCategory: (input: CategoryInput) => http.form.post('/admin/categories', input),
       updateCategory: (id: string, input: CategoryInput) =>
-        http.put(`/admin/categories/${id}`, input),
+        http.form.put(`/admin/categories/${id}`, input),
       reports: (query: Query) => http.get<Paginated<AdminReport>>('/admin/reports', query),
       updateReport: (id: string, input: UpdateReportInput) =>
-        http.patch(`/admin/reports/${id}`, input),
+        http.form.patch(`/admin/reports/${id}`, input),
       retryNotifications: () => http.post('/admin/notifications/retry'),
       auditLog: (query: Query) => http.get<Paginated<AuditLogEntry>>('/admin/audit-log', query),
     },

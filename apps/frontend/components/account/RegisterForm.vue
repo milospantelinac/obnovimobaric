@@ -113,6 +113,7 @@ const type = computed({
         >
       </UiCheckbox>
     </div>
+    <UiCaptcha />
     <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
       {{ submitLabel ?? 'Otvori nalog' }}
     </UiButton>

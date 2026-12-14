@@ -184,7 +184,7 @@ Versions are pinned exactly, and the lockfile is committed. A few choices aren't
 One server is enough for one settlement, see [limitations.md](limitations.md#the-server). The application keeps no state
 in memory except rate-limit counters and a one-minute cache of public statistics. To run several backend instances:
 
-- move the throttler to a shared store,
+- move the throttler and the used solutions of the CAPTCHA to a shared store,
 - put uploads on shared storage, or add an S3 implementation of `StorageService`,
 - leave the scheduled jobs alone: they already take PostgreSQL advisory locks, so only one instance
   runs each job.

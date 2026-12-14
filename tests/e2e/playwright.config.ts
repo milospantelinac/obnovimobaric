@@ -32,6 +32,16 @@ export default defineConfig({
     baseURL: BASE_URL,
     // The temporary certificate that nginx makes when it has no other.
     ignoreHTTPSErrors: /^https:\/\/localhost[:/]/.test(`${BASE_URL}/`),
+    // The notice about cookies was closed before. Its own test is in privacy.spec.ts.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(BASE_URL).origin,
+          localStorage: [{ name: 'ob_cookie_notice', value: '1' }],
+        },
+      ],
+    },
     locale: 'sr-Latn-RS',
     timezoneId: 'Europe/Belgrade',
     actionTimeout: 15_000,

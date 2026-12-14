@@ -125,6 +125,7 @@ async function finish(): Promise<void> {
           ]"
         />
       </div>
+      <UiCaptcha />
       <UiButton type="submit" :loading="form.isSubmitting.value">Objavi</UiButton>
     </UiForm>
   </div>

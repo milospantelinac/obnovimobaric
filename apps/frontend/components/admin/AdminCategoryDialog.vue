@@ -97,6 +97,7 @@ function onSent(): void {
         label="Može da se izabere za nove potrebe"
         hint="Postojeće potrebe ostaju i kada ovo isključite."
       />
+      <UiCaptcha />
       <UiButton type="submit" :loading="form.isSubmitting.value">Sačuvaj</UiButton>
     </UiForm>
   </UiDialog>

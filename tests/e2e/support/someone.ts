@@ -9,6 +9,7 @@ import type {
 } from '@obnovimo/shared';
 import type { RequirementInput } from '@obnovimo/shared/schemas';
 import { type APIResponse, type Browser, expect, type Page, test } from '@playwright/test';
+import { captchaHeader } from './captcha.js';
 import { linkFor } from './mailbox.js';
 import { ADMIN, newPerson, type Person } from './people.js';
 
@@ -82,6 +83,7 @@ export class Someone {
       headers: {
         origin: new URL(test.info().project.use.baseURL ?? '').origin,
         ...(csrf ? { 'x-csrf-token': csrf } : {}),
+        ...(method === 'GET' ? {} : await captchaHeader(this.page.request)),
       },
     });
   }

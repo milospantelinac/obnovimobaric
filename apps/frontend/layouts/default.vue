@@ -12,6 +12,7 @@
       <slot />
     </main>
     <SiteFooter />
+    <SiteCookieNotice />
     <UiNotice />
   </div>
 </template>

@@ -16,6 +16,7 @@ import {
   verifyEmailSchema,
 } from '@obnovimo/shared/schemas';
 import type { Request, Response } from 'express';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { AppError } from '../common/errors/app-error.js';
 import { type AuthContext, CurrentUser, Public } from '../common/http/decorators.js';
 import { ID } from '../common/http/params.js';
@@ -40,6 +41,7 @@ export class AuthController {
   @Public()
   @StartsSession()
   @Throttle({ default: { limit: 20, ttl: HOUR } })
+  @Captcha()
   @Post('register')
   @ApiOperation({ summary: 'Open an account and sign in' })
   @ApiResult('SessionUser', { status: 201 })
@@ -56,6 +58,7 @@ export class AuthController {
   @Public()
   @StartsSession()
   @Throttle({ default: { limit: 20, ttl: 15 * MINUTE } })
+  @Captcha()
   @Post('login')
   @HttpCode(200)
   @ApiOperation({ summary: 'Sign in' })
@@ -133,6 +136,7 @@ export class AuthController {
   }
 
   @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
   @Post('change-email')
   @HttpCode(200)
   @ApiOperation({ summary: 'Correct the e-mail address. It has to be verified again' })
@@ -147,6 +151,7 @@ export class AuthController {
   @Public()
   @StartsSession()
   @Throttle({ default: { limit: 5, ttl: HOUR } })
+  @Captcha()
   @Post('forgot-password')
   @HttpCode(204)
   @ApiOperation({ summary: 'Request a password reset link. Answers the same for every address' })
@@ -160,6 +165,7 @@ export class AuthController {
   @Public()
   @StartsSession()
   @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
   @Post('reset-password')
   @HttpCode(204)
   @ApiOperation({ summary: 'Set a new password and sign out everywhere' })
@@ -171,6 +177,7 @@ export class AuthController {
   }
 
   @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
   @Post('change-password')
   @HttpCode(204)
   @ApiOperation({ summary: 'Change the password and sign out on other devices' })

@@ -6,6 +6,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { AdministrationModule } from './administration/administration.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuthGuard, CsrfGuard, RolesGuard } from './auth/guards.js';
+import { CaptchaGuard } from './captcha/captcha.guard.js';
+import { CaptchaModule } from './captcha/captcha.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { ConfigModule, ENV } from './common/config/config.module.js';
 import { AppError } from './common/errors/app-error.js';
@@ -48,6 +50,7 @@ const validationPipe = new StandardSchemaValidationPipe({
     ThrottlerModule.forRootAsync({ inject: [ENV], useFactory: rateLimits }),
 
     AuthModule,
+    CaptchaModule,
     NotificationsModule,
     InitiativeModule,
     CategoriesModule,
@@ -68,11 +71,13 @@ const validationPipe = new StandardSchemaValidationPipe({
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_PIPE, useValue: validationPipe },
-    // In this order: limit the rate, find out who it is, check the origin, check the role.
+    // In this order: limit the rate, find out who it is, check the origin, check the role,
+    // and ask for a solved CAPTCHA.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: CsrfGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: CaptchaGuard },
   ],
 })
 export class AppModule {}

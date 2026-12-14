@@ -107,6 +107,7 @@ function onSent(): void {
         :rows="3"
         :maxlength="1000"
       />
+      <UiCaptcha />
       <div class="flex flex-col gap-3 sm:flex-row">
         <UiButton type="submit" :loading="form.isSubmitting.value">Sačuvaj</UiButton>
         <UiButton variant="quiet" @click="isOpen = false">Odustani</UiButton>

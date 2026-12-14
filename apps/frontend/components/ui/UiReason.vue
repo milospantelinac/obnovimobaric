@@ -64,6 +64,7 @@ function onSent(): void {
         :rows="2"
         :maxlength="1000"
       />
+      <UiCaptcha />
       <div class="flex flex-col gap-3 sm:flex-row">
         <UiButton
           type="submit"

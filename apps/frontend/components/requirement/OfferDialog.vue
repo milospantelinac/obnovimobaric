@@ -176,6 +176,7 @@ const isTooMuch = computed(
             >Politika privatnosti<span class="sr-only"> (otvara se u novoj kartici)</span></NuxtLink
           >
         </UiCheckbox>
+        <UiCaptcha />
         <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
           Pošalji ponudu porodici
         </UiButton>

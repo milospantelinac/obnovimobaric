@@ -174,12 +174,23 @@ usePageSeo({
       </section>
 
       <div class="prose mt-14">
-        <h2>Kolačići</h2>
+        <h2 id="kolacici">Kolačići</h2>
         <p>
           Ako se ne prijavite na nalog, sajt ne postavlja nijedan kolačić. Posle prijave koristimo
           tri, i sva tri su neophodna: dva održavaju prijavu (<code>ob_access</code> i
           <code>ob_refresh</code>), a treći (<code>ob_csrf</code>) sprečava da neki drugi sajt nešto
-          uradi u Vaše ime.
+          uradi u Vaše ime. Zato Vas ne pitamo za pristanak, već Vas samo obaveštavamo.
+        </p>
+        <p>
+          Kada zatvorite obaveštenje o kolačićima, Vaš pregledač pamti samo to da ste ga videli
+          (<code>ob_cookie_notice</code>). Taj podatak ostaje na Vašem uređaju i ne šalje se nama.
+        </p>
+
+        <h2>Zaštita obrazaca od robota</h2>
+        <p>
+          Pre slanja obrasca Vaš pregledač sam reši mali računski zadatak sa našeg servera. Tako
+          otežavamo automatsko slanje lažnih prijava. Za to ne koristimo usluge drugih kompanija i
+          ne prikupljamo nove podatke o Vama.
         </p>
 
         <h2>Vaša prava</h2>

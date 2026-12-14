@@ -20,6 +20,7 @@ import {
   providerSchema,
   providerVisibilitySchema,
 } from '@obnovimo/shared/schemas';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser, Public } from '../common/http/decorators.js';
 import { ID } from '../common/http/params.js';
 import { RevealsPhone } from '../common/http/rate-limit.js';
@@ -48,6 +49,7 @@ class ProvidersController {
     return this.providers.getOwn(user);
   }
 
+  @Captcha()
   @Put('mine')
   @ApiOperation({
     summary: 'Create or change the offer',
