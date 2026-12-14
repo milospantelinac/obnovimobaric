@@ -18,11 +18,26 @@ watch([notice, isHeld], ([current], [previous]) => {
   timer = setTimeout(clear, 4000 + notice.value.text.length * 70);
 });
 onBeforeUnmount(() => clearTimeout(timer));
+
+/**
+ * The message lies over the bottom of the page. As much room is added below the page, so that a
+ * button at its end can still be scrolled out from under it, also on a small telephone.
+ */
+const region = useTemplateRef('region');
+const room = ref(0);
+watch(
+  notice,
+  (current) => {
+    room.value = current ? (region.value?.offsetHeight ?? 0) : 0;
+  },
+  { flush: 'post' },
+);
 </script>
 
 <template>
   <!-- The region is always present, because screen readers announce only changes inside it. -->
   <div
+    ref="region"
     class="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4"
     :role="notice?.tone === 'error' ? 'alert' : 'status'"
   >
@@ -44,4 +59,5 @@ onBeforeUnmount(() => clearTimeout(timer));
       </div>
     </UiAlert>
   </div>
+  <div v-if="notice" aria-hidden="true" :style="{ height: `${room}px` }" />
 </template>

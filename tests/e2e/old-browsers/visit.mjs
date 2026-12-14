@@ -101,6 +101,13 @@ function steps(page, { email, password }) {
       await fill('Lozinka', password);
       await tapEach('form input[type="checkbox"]:not([tabindex="-1"])');
       await press('Otvori nalog i nastavi');
+      await at('/potvrdite-email$');
+      await see('Potvrdio/la sam adresu');
+      const other = await page.context().newPage();
+      await other.goto(await linkFromMessage(email, '/potvrda-adrese'));
+      await other.waitForFunction(() => /potvrđena/i.test(document.body.textContent));
+      await other.close();
+      await press('Potvrdio/la sam adresu');
       await see('Ko prima pomoć?');
     },
     'step 1, contact': async () => {
@@ -136,14 +143,8 @@ function steps(page, { email, password }) {
       await follow('Nastavi');
       await at('/usluge$');
     },
-    'steps 5 and 6, the address is confirmed in another window': async () => {
+    'steps 5 and 6, the application is sent': async () => {
       await follow('Nastavi');
-      await see('Prvo potvrdite adresu e-pošte');
-      const other = await page.context().newPage();
-      await other.goto(await linkFromMessage(email, '/potvrda-adrese'));
-      await other.waitForFunction(() => /potvrđena/i.test(document.body.textContent));
-      await other.close();
-      await press('Potvrđeno je, proveri');
       await see('Pošalji prijavu na pregled');
       await tapEach('main input[type="checkbox"]');
       await press('Pošalji prijavu na pregled');
