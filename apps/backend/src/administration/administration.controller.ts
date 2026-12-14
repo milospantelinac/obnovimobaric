@@ -51,6 +51,7 @@ import {
   type UrgencyDecisionInput,
   urgencyDecisionSchema,
 } from '@obnovimo/shared/schemas';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { CategoriesService } from '../categories/categories.service.js';
 import { type AuthContext, CurrentUser, Roles } from '../common/http/decorators.js';
 import { ID } from '../common/http/params.js';
@@ -86,6 +87,7 @@ export class ModerationController {
     return this.projects.get(id);
   }
 
+  @Captcha()
   @Post('projects/:id/moderate')
   @HttpCode(200)
   @ApiOperation({ summary: 'Approve, return for changes, reject, suspend or restore' })
@@ -111,6 +113,7 @@ export class ModerationController {
     return this.projects.get(id);
   }
 
+  @Captcha()
   @Put('projects/:id/redaction')
   @ApiOperation({ summary: 'Remove private information from public text' })
   @ApiResult('AdminProject')
@@ -123,6 +126,7 @@ export class ModerationController {
     return this.projects.get(id);
   }
 
+  @Captcha()
   @Post('projects/:id/remove-contact')
   @HttpCode(200)
   @ApiOperation({ summary: 'Take down the public phone number' })
@@ -136,6 +140,7 @@ export class ModerationController {
     return this.projects.get(id);
   }
 
+  @Captcha()
   @Put('projects/:id/damage-verification')
   @ApiOperation({
     summary: 'Record that somebody competent verified the damage',
@@ -151,6 +156,7 @@ export class ModerationController {
     return this.projects.get(id);
   }
 
+  @Captcha()
   @Put('requirements/:id/redaction')
   @HttpCode(204)
   @ApiOperation({ summary: 'Remove private information from the text of a need' })
@@ -163,6 +169,7 @@ export class ModerationController {
     await this.moderation.redactRequirement(user, id, data);
   }
 
+  @Captcha()
   @Post('requirements/:id/urgency')
   @HttpCode(204)
   @ApiOperation({ summary: 'Approve or decline the label "urgent"' })
@@ -175,6 +182,7 @@ export class ModerationController {
     await this.moderation.decideUrgency(user, id, decision);
   }
 
+  @Captcha()
   @Post('images/:id/visibility')
   @HttpCode(204)
   @ApiOperation({ summary: 'Hide a photograph or show it again' })
@@ -187,6 +195,7 @@ export class ModerationController {
     await this.moderation.setImageVisibility(user, id, input);
   }
 
+  @Captcha()
   @Post('updates/:id/visibility')
   @HttpCode(204)
   @ApiOperation({ summary: 'Hide a timeline entry or show it again' })
@@ -242,6 +251,7 @@ export class AdministrationController {
     return this.administration.listUsers(query);
   }
 
+  @Captcha()
   @Post('users/:id/moderate')
   @HttpCode(204)
   @ApiOperation({ summary: 'Suspend or reactivate an account' })
@@ -263,6 +273,7 @@ export class AdministrationController {
     return this.administration.listOrganizations(query);
   }
 
+  @Captcha()
   @Post('organizations/:id/review')
   @HttpCode(204)
   @ApiOperation({ summary: 'Publish or hide a profile' })
@@ -284,6 +295,7 @@ export class AdministrationController {
     return this.administration.listProviders(query);
   }
 
+  @Captcha()
   @Post('providers/:id/review')
   @HttpCode(204)
   @ApiOperation({ summary: 'Put an offer on the public list, or take it off' })
@@ -303,6 +315,7 @@ export class AdministrationController {
     return this.categories.listAll();
   }
 
+  @Captcha()
   @Post('categories')
   @HttpCode(204)
   @ApiOperation({ summary: 'Add a category' })
@@ -314,6 +327,7 @@ export class AdministrationController {
     await this.administration.createCategory(user, data);
   }
 
+  @Captcha()
   @Put('categories/:id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Rename, reorder or hide a category' })
@@ -335,6 +349,7 @@ export class AdministrationController {
     return this.administration.listReports(query);
   }
 
+  @Captcha()
   @Patch('reports/:id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Record what was done about a report' })

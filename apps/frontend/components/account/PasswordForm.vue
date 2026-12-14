@@ -44,6 +44,7 @@ function onSent(): void {
       :hint="`Najmanje ${LIMITS.password.min} znakova. Najlakše se pamti nekoliko nepovezanih reči.`"
       autocomplete="new-password"
     />
+    <UiCaptcha />
     <UiButton type="submit" variant="secondary" :loading="form.isSubmitting.value"
       >Promeni lozinku</UiButton
     >

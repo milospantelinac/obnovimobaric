@@ -23,6 +23,7 @@ import {
   type RequirementData,
   requirementSchema,
 } from '@obnovimo/shared/schemas';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser, Public } from '../common/http/decorators.js';
 import { ID } from '../common/http/params.js';
 import { ApiNoContent, ApiResult } from '../common/openapi/api-result.js';
@@ -75,6 +76,7 @@ class RequirementsController {
     return this.directory.summarize('SERVICE');
   }
 
+  @Captcha()
   @Put(':id')
   @ApiOperation({
     summary: 'Change a need',
@@ -119,6 +121,7 @@ class RequirementsController {
 class ProjectRequirementsController {
   constructor(private readonly requirements: RequirementsService) {}
 
+  @Captcha()
   @Post()
   @ApiOperation({ summary: 'Add a material or a service that the family needs' })
   @ApiResult('OwnerRequirement', { status: 201 })

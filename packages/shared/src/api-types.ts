@@ -491,6 +491,15 @@ export interface PersonalDataExport {
   provider: OwnProvider | null;
 }
 
+/** Solved by the browser before it sends a form, see `GET /captcha`. */
+export interface CaptchaChallenge {
+  salt: string;
+  /** SHA-256 of `salt:number` in hexadecimal. The number is what has to be found. */
+  challenge: string;
+  max: number;
+  signature: string;
+}
+
 export interface SessionInfo {
   id: string;
   current: boolean;

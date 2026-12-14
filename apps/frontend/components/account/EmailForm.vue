@@ -32,6 +32,7 @@ function onSent(): void {
       label="Vaša lozinka"
       autocomplete="current-password"
     />
+    <UiCaptcha />
     <UiButton type="submit" variant="secondary" :loading="form.isSubmitting.value"
       >Promeni adresu</UiButton
     >

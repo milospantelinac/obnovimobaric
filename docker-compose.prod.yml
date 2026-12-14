@@ -96,6 +96,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       MAIL_FROM: ${MAIL_FROM:?missing in .env}
       LOG_LEVEL: ${LOG_LEVEL:-info}
+      CAPTCHA_ENABLED: ${CAPTCHA_ENABLED:-true}
       PHONE_REVEALS_PER_HOUR: ${PHONE_REVEALS_PER_HOUR:-60}
     volumes:
       - uploads:/data/uploads

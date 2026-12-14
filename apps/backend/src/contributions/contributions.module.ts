@@ -15,6 +15,7 @@ import {
   voidContributionSchema,
 } from '@obnovimo/shared/schemas';
 import { StartsSession } from '../auth/guards.js';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser, OptionalUser, Public } from '../common/http/decorators.js';
 import { ID } from '../common/http/params.js';
 import { HOUR } from '../common/http/rate-limit.js';
@@ -34,6 +35,7 @@ class RequirementContributionsController {
 
   @Public()
   @Throttle({ default: { limit: 20, ttl: HOUR } })
+  @Captcha()
   @Post('offers')
   @HttpCode(204)
   @ApiOperation({
@@ -49,6 +51,7 @@ class RequirementContributionsController {
     await this.offers.create(user, id, data);
   }
 
+  @Captcha()
   @Post('contributions')
   @ApiOperation({
     summary: 'Confirm that help has arrived',
@@ -134,6 +137,7 @@ class OffersController {
     await this.offers.cancelOwn(user, id);
   }
 
+  @Captcha()
   @Post(':id/respond')
   @HttpCode(200)
   @ApiOperation({ summary: 'Accept, schedule or decline an offer' })
@@ -152,6 +156,7 @@ class OffersController {
 class ContributionsController {
   constructor(private readonly contributions: ContributionsService) {}
 
+  @Captcha()
   @Post(':id/void')
   @HttpCode(200)
   @ApiOperation({ summary: 'Withdraw a confirmation that was a mistake' })

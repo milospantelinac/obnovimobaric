@@ -197,6 +197,7 @@ function removeLogo(): Promise<boolean> {
         :label="CONSENT_DOCUMENTS.PUBLIC_RECOGNITION.text"
         hint="Bez nje niko neće videti da je pomoć stigla od Vas, a naziv neće biti ni na spisku organizacija koje pomažu."
       />
+      <UiCaptcha />
       <UiButton
         type="submit"
         size="lg"

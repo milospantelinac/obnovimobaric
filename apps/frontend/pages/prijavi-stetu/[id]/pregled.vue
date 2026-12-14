@@ -220,6 +220,7 @@ async function confirmAddress(): Promise<void> {
           Prijavu pregleda administrator. Proverava da li je razumljiva i da li se u njoj ne vidi
           nešto privatno. To nije procena bezbednosti kuće.
         </p>
+        <UiCaptcha />
         <UiButton
           type="submit"
           size="lg"

@@ -2971,6 +2971,32 @@
     "additionalProperties": false,
     "description": "Everything stored about one person, as a file they can keep. Offers received are left out, because they contain the personal data of donors."
   },
+  "CaptchaChallenge": {
+    "type": "object",
+    "properties": {
+      "salt": {
+        "type": "string"
+      },
+      "challenge": {
+        "type": "string",
+        "description": "SHA-256 of `salt:number` in hexadecimal. The number is what has to be found."
+      },
+      "max": {
+        "type": "number"
+      },
+      "signature": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "salt",
+      "challenge",
+      "max",
+      "signature"
+    ],
+    "additionalProperties": false,
+    "description": "Solved by the browser before it sends a form, see `GET /captcha`."
+  },
   "SessionInfo": {
     "type": "object",
     "properties": {

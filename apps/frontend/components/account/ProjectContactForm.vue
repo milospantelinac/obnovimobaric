@@ -83,6 +83,7 @@ useUnsavedChanges(() => form.isDirty.value);
       :options="methods"
       columns
     />
+    <UiCaptcha />
     <UiButton type="submit" size="lg" class="w-full sm:w-auto" :loading="form.isSubmitting.value">{{
       submitLabel
     }}</UiButton>

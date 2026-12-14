@@ -46,6 +46,7 @@ usePageSeo({
             label="E-pošta sa kojom ste otvorili nalog"
             autocomplete="username"
           />
+          <UiCaptcha />
           <UiButton type="submit" size="lg" block :loading="form.isSubmitting.value">
             Pošalji link za novu lozinku
           </UiButton>

@@ -1,4 +1,5 @@
 import type { OwnerOffer, Paginated } from '@obnovimo/shared';
+import { captchaHeader } from '../support/captcha.js';
 import { linkFor, messageFor } from '../support/mailbox.js';
 import { newPerson } from '../support/people.js';
 import { picture } from '../support/pictures.js';
@@ -17,7 +18,10 @@ test('a donor without an account cancels through the link in the message', async
   await family.page.goto(`/projekti/${project.slug}`);
   const sent = await donor.request.post(`/api/v1/requirements/${need}/offers`, {
     data: { donorName: name, email, description: 'Imam 100 crepova.', quantity: 100, ...CONSENT },
-    headers: { origin: new URL(family.page.url()).origin },
+    headers: {
+      origin: new URL(family.page.url()).origin,
+      ...(await captchaHeader(donor.request)),
+    },
   });
   expect(sent.ok(), await sent.text()).toBe(true);
   const { items } = await family.api<Paginated<OwnerOffer>>(

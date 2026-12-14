@@ -21,6 +21,7 @@ describe('configuration', () => {
       swaggerEnabled: true,
       secureCookies: false,
       RATE_LIMIT_ENABLED: true,
+      CAPTCHA_ENABLED: true,
       allowedOrigins: ['http://localhost:3000'],
     });
   });

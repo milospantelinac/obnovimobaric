@@ -2,6 +2,7 @@ import { Body, Controller, HttpCode, Injectable, Module, Post } from '@nestjs/co
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { type ReportData, reportSchema } from '@obnovimo/shared/schemas';
+import { Captcha } from '../captcha/captcha.guard.js';
 import { AppError } from '../common/errors/app-error.js';
 import { Public } from '../common/http/decorators.js';
 import { HOUR } from '../common/http/rate-limit.js';
@@ -63,6 +64,7 @@ class ReportsController {
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
   @Post()
   @HttpCode(204)
   @ApiOperation({ summary: 'Report a problem. Nobody has to leave a name' })

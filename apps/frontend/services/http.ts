@@ -79,6 +79,8 @@ export interface HttpOptions {
   headers: (method: string) => Record<string, string>;
   /** Tries to get a new access token. Answers whether the request is worth repeating. */
   renewSession?: () => Promise<boolean>;
+  /** A solved CAPTCHA for one request. Only the browser has it, the server sends no forms. */
+  captcha?: () => Promise<string>;
   /** What callers get instead of an `ApiError`. */
   asThrown?: (error: ApiError) => Error;
 }
@@ -86,6 +88,8 @@ export interface HttpOptions {
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 export interface HttpClient {
+  /** For what forms send: the same, together with a solved CAPTCHA. */
+  form: Pick<HttpClient, 'post' | 'put' | 'patch'>;
   get<T>(path: string, query?: Query): Promise<T>;
   post<T = void>(path: string, body?: object): Promise<T>;
   put<T = void>(path: string, body?: object): Promise<T>;
@@ -115,30 +119,49 @@ export function createHttpClient(options: HttpOptions): HttpClient {
     }
   }
 
-  function request<T>(method: Method, path: string, body?: object, query?: Query): Promise<T> {
-    return withSession(
-      () =>
-        ofetch<T>(`${options.baseUrl}${path}`, {
-          method,
-          ...(body && { body }),
-          ...(query && { query: compactQuery(query) }),
-          headers: options.headers(method),
-          credentials: 'same-origin',
-          timeout: 20_000,
-          // Only reading is repeated. Repeating a change could do it twice.
-          retry: method === 'GET' ? 1 : 0,
-          retryDelay: 500,
-          retryStatusCodes: [502, 503, 504],
-        }) as Promise<T>,
-    );
+  function request<T>(
+    method: Method,
+    path: string,
+    { body, query, isForm = false }: { body?: object; query?: Query; isForm?: boolean } = {},
+  ): Promise<T> {
+    const send = async (withCaptcha: boolean): Promise<T> => {
+      const captcha = withCaptcha ? await options.captcha?.() : undefined;
+      return (await ofetch<T>(`${options.baseUrl}${path}`, {
+        method,
+        ...(body && { body }),
+        ...(query && { query: compactQuery(query) }),
+        headers: { ...options.headers(method), ...(captcha && { 'X-Captcha': captcha }) },
+        credentials: 'same-origin',
+        timeout: 20_000,
+        // Only reading is repeated. Repeating a change could do it twice.
+        retry: method === 'GET' ? 1 : 0,
+        retryDelay: 500,
+        retryStatusCodes: [502, 503, 504],
+      })) as T;
+    };
+
+    return withSession(async () => {
+      try {
+        return await send(isForm);
+      } catch (cause) {
+        // Expired, for example while the phone was asleep. The API hasn't done anything yet.
+        if (!options.captcha || toApiError(cause).code !== 'CAPTCHA_REQUIRED') throw cause;
+        return send(true);
+      }
+    });
   }
 
-  return {
-    get: (path, query) => request('GET', path, undefined, query),
+  const changes = (isForm: boolean): HttpClient['form'] => ({
     // An empty object, because the API accepts only JSON.
-    post: (path, body = {}) => request('POST', path, body),
-    put: (path, body = {}) => request('PUT', path, body),
-    patch: (path, body = {}) => request('PATCH', path, body),
+    post: (path, body = {}) => request('POST', path, { body, isForm }),
+    put: (path, body = {}) => request('PUT', path, { body, isForm }),
+    patch: (path, body = {}) => request('PATCH', path, { body, isForm }),
+  });
+
+  return {
+    ...changes(false),
+    form: changes(true),
+    get: (path, query) => request('GET', path, query && { query }),
     delete: (path) => request('DELETE', path),
     upload: (path, form, onProgress) =>
       withSession(() =>

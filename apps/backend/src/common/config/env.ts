@@ -48,6 +48,8 @@ const envSchema = z
       .default('info'),
     SWAGGER_ENABLED: optionalText,
     RATE_LIMIT_ENABLED: flag(true),
+    /** Can be turned off if people ever can't send forms because of it. The limits stay. */
+    CAPTCHA_ENABLED: flag(true),
     PHONE_REVEALS_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(60),
     BACKGROUND_JOBS_ENABLED: flag(true),
   })
