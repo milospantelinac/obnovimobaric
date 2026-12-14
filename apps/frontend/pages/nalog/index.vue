@@ -17,7 +17,7 @@ const {
   error: offersError,
   status: offersStatus,
   refresh: reloadOffers,
-} = await useAsyncData('my-offers', () => api.offers.mine(1));
+} = await useMyOffers();
 
 const active = computed(() => projects.value.filter(({ status }) => status !== 'ARCHIVED'));
 const archived = computed(() => projects.value.filter(({ status }) => status === 'ARCHIVED'));
@@ -27,7 +27,8 @@ const showsOffers = computed(() => (offers.value?.total ?? 0) > 0 || !showsProje
 
 <template>
   <div class="space-y-14">
-    <h1 class="text-h1 font-extrabold" tabindex="-1">Moj nalog</h1>
+    <!-- The card with the tabs says where we are; the heading is kept for screen readers. -->
+    <h1 class="sr-only" tabindex="-1">Moj nalog</h1>
 
     <section v-if="showsProjects" aria-labelledby="projects-title">
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
