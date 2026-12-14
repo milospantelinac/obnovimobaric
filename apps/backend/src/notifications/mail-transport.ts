@@ -34,7 +34,13 @@ class SmtpMailTransport implements MailTransport {
   }
 
   async send(message: MailMessage): Promise<void> {
-    await this.transporter.sendMail({ from: this.env.MAIL_FROM, ...message });
+    await this.transporter.sendMail({
+      from: this.env.MAIL_FROM,
+      ...message,
+      // Mailjet would otherwise send links through its own domain and add a hidden picture. That
+      // gets messages marked as spam, and nobody here should be followed. Other servers ignore it.
+      headers: { 'X-Mailjet-TrackClick': '0', 'X-Mailjet-TrackOpen': '0' },
+    });
   }
 }
 
