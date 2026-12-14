@@ -15,15 +15,15 @@ After a change, run `docker compose up -d`: Docker replaces only what is affecte
 
 Without these, `docker compose up -d` stops and says what is missing.
 
-| Setting             | Meaning                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `COMPOSE_FILE`      | `docker-compose.prod.yml`, so that the version for development never starts here                                   |
+| Setting             | Meaning                                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `COMPOSE_FILE`      | `docker-compose.prod.yml`, so that the version for development never starts here                                    |
 | `SITE_URL`          | The address people open, such as `https://obnovimo-baric.rs`. Used in links, in messages, and to refuse other sites |
-| `AUTH_SECRET`       | Protects sessions. At least 32 characters. A new value signs everybody out                                         |
-| `DATABASE_PASSWORD` | Password of the application for the database                                                                       |
-| `POSTGRES_PASSWORD` | Password of the administrator of the database, for backups and maintenance                                         |
-| `SMTP_HOST`         | Server of the e-mail service                                                                                       |
-| `MAIL_FROM`         | Sender of the messages. The e-mail service has to allow this address                                               |
+| `AUTH_SECRET`       | Protects sessions. At least 32 characters. A new value signs everybody out                                          |
+| `DATABASE_PASSWORD` | Password of the application for the database                                                                        |
+| `POSTGRES_PASSWORD` | Password of the administrator of the database, for backups and maintenance                                          |
+| `SMTP_HOST`         | Server of the e-mail service                                                                                        |
+| `MAIL_FROM`         | Sender of the messages. The e-mail service has to allow this address                                                |
 
 Make the three secrets with `openssl rand -hex 32`. Use only letters and digits for `DATABASE_PASSWORD`, because it becomes a
 part of an address. The two passwords are written into the database when it is created. Changing them in `.env` later isn't

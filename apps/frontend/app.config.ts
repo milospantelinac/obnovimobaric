@@ -29,6 +29,7 @@ export default defineAppConfig({
    * Official accounts for money, shown above the footer links. Add one only after reading about it
    * on the owner's own site, never from a message or the news. `logo` is a file in `public/`, shown
    * as it came from the owner. It needs their permission: the red cross emblem is protected by law.
+   * `onDark` is for a logo with white lettering.
    */
   officialDonations: [
     {
@@ -36,7 +37,14 @@ export default defineAppConfig({
       text: 'Namenski račun za pomoć građanima pogođenim eksplozijama u Bariču.',
       site: 'redcross.org.rs',
       url: 'https://www.redcross.org.rs/%D0%B2%D0%B5%D1%81%D1%82%D0%B8/%D0%BE%D1%82%D0%B2%D0%BE%D1%80%D0%B5%D0%BD-%D0%BD%D0%B0%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B8-%D1%80%D0%B0%D1%87%D1%83%D0%BD-%D0%B7%D0%B0-%D0%BF%D0%BE%D0%BC%D0%BE%D1%9B-%D0%B3%D1%80%D0%B0%D1%92%D0%B0%D0%BD%D0%B8%D0%BC%D0%B0-%D0%BF%D0%BE%D0%B3%D0%BE%D1%92%D0%B5%D0%BD%D0%B8%D0%BC-%D0%B5%D0%BA%D1%81%D0%BF%D0%BB%D0%BE%D0%B7%D0%B8%D1%98%D0%B0%D0%BC%D0%B0-%D1%83-%D0%B1%D0%B0%D1%80%D0%B8%D1%87%D1%83',
-      logo: '/partners/crveni-krst-srbije.png' as string | null,
+      logo: { src: '/partners/crveni-krst-srbije.png', width: 648, height: 172, onDark: false },
+    },
+    {
+      name: 'Srbi za Srbe',
+      text: 'Humanitarna organizacija prikuplja pomoć za porodice u Bariču i okolini. Pri uplati navedite namenu „Za Barič“.',
+      site: 'srbizasrbe.org',
+      url: 'https://www.srbizasrbe.org/za-baric-srbi-za-srbe-pokrecu-akciju-pomoci/',
+      logo: { src: '/partners/srbi-za-srbe.png', width: 430, height: 65, onDark: true },
     },
   ],
 });

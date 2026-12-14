@@ -22,20 +22,24 @@ const { officialDonations } = useAppConfig();
         class="rounded-surface text-ink border-sage hover:border-forest relative flex min-w-0 flex-col items-start gap-4 border-4 bg-white p-5"
       >
         <!-- The logo already says the name, and so does the link below. -->
-        <img
-          v-if="donation.logo"
-          :src="donation.logo"
-          alt=""
-          width="648"
-          height="172"
-          loading="lazy"
-          class="h-auto w-72 max-w-full"
-        />
-        <span
-          v-else
-          class="bg-sage rounded-control text-forest flex h-14 w-14 shrink-0 items-center justify-center"
-        >
-          <Landmark :size="28" aria-hidden="true" />
+        <!-- The same height for every logo, so that the names below them stay in one line. -->
+        <span class="flex min-h-20 items-center self-stretch">
+          <img
+            v-if="donation.logo"
+            :src="donation.logo.src"
+            alt=""
+            :width="donation.logo.width"
+            :height="donation.logo.height"
+            loading="lazy"
+            class="h-auto w-72 max-w-full"
+            :class="{ 'bg-forest-dark rounded-control p-3': donation.logo.onDark }"
+          />
+          <span
+            v-else
+            class="bg-sage rounded-control text-forest flex h-14 w-14 shrink-0 items-center justify-center"
+          >
+            <Landmark :size="28" aria-hidden="true" />
+          </span>
         </span>
         <span class="min-w-0">
           <a
