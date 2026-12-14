@@ -136,6 +136,20 @@ Read `.env.production.example` after an update. New settings are optional unless
 - Keep the server itself up to date, for example with `unattended-upgrades`.
 - `npm run audit:deps` reports known vulnerabilities. On GitHub this also runs every week.
 
+## Programs in the statistics
+
+Many programs pretend to be browsers and would be counted as visitors. Most of them run in large data centers. This
+command writes a list of those addresses, and nginx then leaves their visits out of the statistics. They can still open
+the site.
+
+```sh
+python3 -I infrastructure/scripts/datacenters.py
+docker compose exec nginx nginx -s reload
+```
+
+The addresses change, so repeat both once a week, for example with a systemd timer. Somebody who uses a VPN may be left
+out as well. Without the list, every visit is counted.
+
 ## Your own certificate
 
 Delete the line `COMPOSE_PROFILES=letsencrypt` from `.env`. Put the files into `infrastructure/certs` as
