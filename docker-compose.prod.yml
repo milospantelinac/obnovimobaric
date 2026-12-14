@@ -150,6 +150,7 @@ services:
       - uploads:/srv/uploads:ro
       - acme:/srv/acme:ro
       - ${CERTIFICATES_DIR:-./infrastructure/certs}:/etc/nginx/certs:ro
+      - ./infrastructure/datacenters:/etc/nginx/datacenters:ro
     # Also holds photographs while they arrive.
     tmpfs: ['/tmp:mode=1777,size=512m']
     networks: [site, outside]

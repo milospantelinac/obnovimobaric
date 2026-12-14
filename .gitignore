@@ -16,6 +16,10 @@ apps/backend/src/generated/
 infrastructure/certs/*
 !infrastructure/certs/.gitkeep
 
+# Made on the server by infrastructure/scripts/datacenters.py
+infrastructure/datacenters/*
+!infrastructure/datacenters/.gitkeep
+
 # Runtime data
 /data/
 /backups/
