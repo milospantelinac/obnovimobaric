@@ -52,6 +52,7 @@ usePageSeo(() => ({
 <template>
   <div>
     <SitePageHeader title="Projekti obnove" :crumbs="[{ label: 'Projekti obnove' }]">
+      <template #tabs><NeedsTabs /></template>
       Svaka porodica ima svoj projekat. Izaberite kome i čime možete da pomognete.
     </SitePageHeader>
 

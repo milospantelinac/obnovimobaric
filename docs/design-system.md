@@ -77,6 +77,13 @@ a slightly wider one.
 - No gradients, no blur, no transitions. The only thing that moves is the sign next to "loading", and it
   stands still when the visitor prefers reduced motion.
 
+## Three ways into the lists
+
+Families, materials and services show the same needs from three sides. The home page offers them as three cards right after
+the introduction (`HomeWaysToHelp`), because somebody with a truck and somebody with roof tiles look for different things.
+Each list keeps its own address and filters, and `NeedsTabs` above the heading switches between them. It takes along only
+the filters that all three have: search, priority and place. The menu has one entry for all of them.
+
 ## The administration
 
 It has a layout of its own (`layouts/admin.vue`): a dark bar, a menu on the left that folds on a phone, and no public menu or

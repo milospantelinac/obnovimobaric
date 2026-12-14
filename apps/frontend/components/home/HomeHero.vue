@@ -31,7 +31,7 @@ const SCHEDULE = [
         znanje, vreme ili profesionalne usluge i pomozite tamo gde je pomoć zaista potrebna.
       </p>
       <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-        <UiButton to="/projekti" size="lg" class="sm:whitespace-nowrap">Želim da pomognem</UiButton>
+        <UiButton href="#pomoc" size="lg" class="sm:whitespace-nowrap">Želim da pomognem</UiButton>
         <UiButton to="/prijavi-stetu" size="lg" variant="secondary" class="sm:whitespace-nowrap">
           Potrebna mi je pomoć
         </UiButton>

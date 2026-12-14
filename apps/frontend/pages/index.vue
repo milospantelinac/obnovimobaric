@@ -48,6 +48,19 @@ useStructuredData({
 <template>
   <div>
     <HomeHero />
+    <!-- "Želim da pomognem" leads here. -->
+    <SiteSection
+      id="pomoc"
+      title="Kako želite da pomognete?"
+      :more="{ label: 'Korak po korak', to: '/kako-pomoci' }"
+      class="lg:pt-0"
+    >
+      <HomeWaysToHelp
+        :families="data?.newest?.total"
+        :materials="data?.statistics?.activeMaterialRequirements"
+        :services="data?.statistics?.activeServiceRequirements"
+      />
+    </SiteSection>
     <HomeStatistics v-if="data?.statistics" :statistics="data.statistics" />
 
     <div v-if="isUnavailable" class="shell pt-12">
@@ -86,13 +99,6 @@ useStructuredData({
           :class="FEWER_FAMILIES[index]"
         />
       </div>
-    </SiteSection>
-
-    <SiteSection
-      title="Kako možete da pomognete"
-      :more="{ label: 'Korak po korak', to: '/kako-pomoci' }"
-    >
-      <HomeHelpKinds />
     </SiteSection>
 
     <SiteSection

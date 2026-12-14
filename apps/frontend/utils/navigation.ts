@@ -1,12 +1,15 @@
-export const MAIN_NAVIGATION = [
+export const MAIN_NAVIGATION: readonly {
+  label: string;
+  to: string;
+  /** Other pages that belong here. NeedsTabs leads to them. */
+  also?: readonly string[];
+}[] = [
   { label: 'Početna', to: '/' },
-  { label: 'Projekti obnove', to: '/projekti' },
-  { label: 'Potreban materijal', to: '/materijal' },
-  { label: 'Potrebne usluge', to: '/usluge' },
+  { label: 'Šta je potrebno', to: '/projekti', also: ['/materijal', '/usluge'] },
   { label: 'Ko nudi pomoć', to: '/ko-nudi-pomoc' },
   { label: 'Kako pomoći?', to: '/kako-pomoci' },
   { label: 'O inicijativi', to: '/o-inicijativi' },
-] as const;
+];
 
 export const FOOTER_NAVIGATION = [
   {

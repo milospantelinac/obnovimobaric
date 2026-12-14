@@ -21,8 +21,8 @@ const account = computed(() =>
       : { label: 'Prijava', to: '/prijava' },
 );
 
-const isCurrent = (to: string): boolean =>
-  to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`);
+const isCurrent = ({ to, also = [] }: (typeof MAIN_NAVIGATION)[number]): boolean =>
+  to === '/' ? route.path === '/' : [to, ...also].some((base) => isWithin(route.path, base));
 
 function closeOnEscape(): void {
   if (!menu.value?.open) return;
@@ -34,12 +34,12 @@ function closeOnEscape(): void {
 <template>
   <header class="border-rule relative z-30 border-b">
     <div
-      class="shell flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 xl:flex-nowrap xl:gap-x-2"
+      class="shell flex min-h-18 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 lg:flex-nowrap"
     >
       <!-- On the narrowest phones the name takes two lines. With enlarged text the menu moves below it. -->
       <NuxtLink
         to="/"
-        class="text-forest -ml-1 flex min-w-min flex-[1_1_7rem] items-center gap-2.5 p-1 xl:flex-none"
+        class="text-forest -ml-1 flex min-w-min flex-[1_1_7rem] items-center gap-2.5 p-1 lg:flex-none"
       >
         <SiteMark class="h-9 w-9 shrink-0" />
         <span
@@ -48,35 +48,35 @@ function closeOnEscape(): void {
         >
       </NuxtLink>
 
-      <nav aria-label="Glavna navigacija" class="hidden xl:block">
+      <nav aria-label="Glavna navigacija" class="hidden lg:block">
         <!-- The name of the site already leads to the first page, and here there is little room. -->
         <ul class="flex items-center">
           <li v-for="item in MAIN_NAVIGATION.slice(1)" :key="item.to">
             <NuxtLink
               :to="item.to"
-              :aria-current="isCurrent(item.to) ? 'page' : undefined"
-              class="hover:text-forest aria-[current=page]:text-forest text-small flex min-h-11 items-center px-1 font-medium whitespace-nowrap underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2"
+              :aria-current="isCurrent(item) ? 'page' : undefined"
+              class="hover:text-forest aria-[current=page]:text-forest text-small flex min-h-11 items-center px-2 font-medium xl:px-3 whitespace-nowrap underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2"
               >{{ item.label }}</NuxtLink
             >
           </li>
         </ul>
       </nav>
 
-      <div class="flex items-center gap-1.5 sm:gap-3 xl:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-3">
         <NuxtLink
           :to="account.to"
-          class="hover:text-forest text-small hidden min-h-11 items-center gap-1.5 px-2 font-medium whitespace-nowrap underline-offset-8 hover:underline md:flex xl:px-1"
+          class="hover:text-forest text-small hidden min-h-11 items-center gap-1.5 px-2 font-medium whitespace-nowrap underline-offset-8 hover:underline md:flex"
         >
           <UserRound :size="20" aria-hidden="true" />
           {{ account.label }}
         </NuxtLink>
         <div v-if="!session.isAdmin" class="hidden sm:block">
-          <UiButton to="/prijavi-stetu" class="whitespace-nowrap xl:px-4">Prijavi štetu</UiButton>
+          <UiButton to="/prijavi-stetu" class="whitespace-nowrap">Prijavi štetu</UiButton>
         </div>
 
         <!-- <details> opens even before the scripts arrive. -->
         <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Escape -->
-        <details ref="menu" class="group xl:hidden" @keydown.esc="closeOnEscape">
+        <details ref="menu" class="group lg:hidden" @keydown.esc="closeOnEscape">
           <summary
             class="rounded-control border-forest text-forest block list-none border-2 font-semibold [&::-webkit-details-marker]:hidden"
           >
@@ -95,7 +95,7 @@ function closeOnEscape(): void {
               <li v-for="item in MAIN_NAVIGATION" :key="item.to" class="border-rule border-b">
                 <NuxtLink
                   :to="item.to"
-                  :aria-current="isCurrent(item.to) ? 'page' : undefined"
+                  :aria-current="isCurrent(item) ? 'page' : undefined"
                   class="aria-[current=page]:text-forest flex min-h-14 items-center font-medium aria-[current=page]:font-bold"
                   >{{ item.label }}</NuxtLink
                 >

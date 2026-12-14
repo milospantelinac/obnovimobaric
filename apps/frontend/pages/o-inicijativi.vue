@@ -97,7 +97,7 @@ usePageSeo({
     </div>
 
     <div class="shell mt-12 flex flex-col gap-3 sm:flex-row">
-      <UiButton to="/projekti" size="lg">Želim da pomognem</UiButton>
+      <UiButton to="/#pomoc" size="lg">Želim da pomognem</UiButton>
       <UiButton to="/prijavi-stetu" size="lg" variant="secondary">Potrebna mi je pomoć</UiButton>
     </div>
   </div>

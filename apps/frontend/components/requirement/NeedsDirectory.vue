@@ -110,6 +110,7 @@ usePageSeo(() => ({
           : [{ label: title }]
       "
     >
+      <template #tabs><NeedsTabs /></template>
       {{ intro }}
     </SitePageHeader>
 

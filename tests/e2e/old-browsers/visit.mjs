@@ -64,7 +64,9 @@ function steps(page, { email, password }) {
     'the menu leads to the services': async () => {
       await open('/');
       await tap('header summary');
-      await follow('Potrebne usluge', 'header');
+      await follow('Šta je potrebno', 'header');
+      await at('/projekti$');
+      await follow('Usluge', 'main');
       await at('/usluge$');
     },
     'the telephone number of a family': async () => {
