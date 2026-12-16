@@ -15,7 +15,7 @@ const { officialDonations } = useAppConfig();
       Mi nemamo račun i ne primamo uplate. Ovo su zvanične stranice organizacija koje su otvorile
       račun za pomoć. Broj računa pročitajte tamo, a ne iz poruka i objava.
     </p>
-    <ul class="mt-5 grid gap-4 md:grid-cols-2">
+    <ul class="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
       <li
         v-for="donation in officialDonations"
         :key="donation.url"
@@ -23,7 +23,7 @@ const { officialDonations } = useAppConfig();
       >
         <!-- The logo already says the name, and so does the link below. -->
         <!-- The same height for every logo, so that the names below them stay in one line. -->
-        <span class="flex min-h-20 items-center self-stretch">
+        <span class="flex min-h-[7rem] items-center self-stretch">
           <img
             v-if="donation.logo"
             :src="donation.logo.src"

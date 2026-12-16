@@ -29,9 +29,17 @@ export default defineAppConfig({
    * Official accounts for money, shown above the footer links. Add one only after reading about it
    * on the owner's own site, never from a message or the news. `logo` is a file in `public/`, shown
    * as it came from the owner. It needs their permission: the red cross emblem is protected by law.
-   * `onDark` is for a logo with white lettering.
+   * `onDark` is for a logo with white lettering. The Treasury's logo carries the coat of arms, which
+   * by law needs the state's permission as well.
    */
   officialDonations: [
+    {
+      name: 'Uprava za trezor',
+      text: 'Namenski račun države za pomoć građanima Bariča, dinarski i devizni za uplate iz inostranstva.',
+      site: 'mfin.gov.rs',
+      url: 'https://www.mfin.gov.rs/sr/aktivnosti-1/drava-otvorila-namenski-raun-za-pomo-graanima-baria-1',
+      logo: { src: '/partners/uprava-za-trezor.png', width: 640, height: 209, onDark: true },
+    },
     {
       name: 'Crveni krst Srbije',
       text: 'Namenski račun za pomoć građanima pogođenim eksplozijama u Bariču.',
