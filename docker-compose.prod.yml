@@ -193,7 +193,7 @@ services:
   # COMPOSE_PROFILES=letsencrypt in .env. Without it, put your own certificate into infrastructure/certs.
   certbot:
     <<: *hardened
-    image: certbot/certbot:v5.11.0
+    image: certbot/certbot:v5.12.0
     profiles: [letsencrypt]
     entrypoint: ['sh', '/usr/local/bin/certificates.sh']
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
