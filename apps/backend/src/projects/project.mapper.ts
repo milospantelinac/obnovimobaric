@@ -196,15 +196,18 @@ export function toProjectCard(row: CardRow): ProjectCard {
     lastActivityAt: iso(row.lastActivityAt),
     completedAt: iso(row.completedAt),
     cover: row.images[0] ? toPublicImage(row.images[0]) : null,
+    photoCount: row._count.images,
     progress: projectProgress(needs),
     topNeeds: outstanding.slice(0, CARD_NEEDS).map((requirement) => ({
       id: requirement.id,
       type: requirement.type,
+      category: requirement.category,
       title: requirement.title,
       priority: requirement.priority,
       unit: requirement.unit,
       remainingQuantity: quantities(requirement).remainingQuantity,
     })),
+    outstandingCategories: [...new Set(outstanding.map(({ category }) => category.slug))],
     outstandingCount: outstanding.length,
   };
 }

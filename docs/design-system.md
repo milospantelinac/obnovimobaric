@@ -65,7 +65,8 @@ Quantities stand at the end of a dotted line, as in a bill of quantities (`leade
 
 Manrope for headings, Inter for text, both served from our own domain and reduced to the characters that
 Serbian needs (`apps/frontend/assets/fonts`). Body text is 17px on phones and 18px on larger screens,
-never smaller than 15px. Quantities use tabular figures so that columns of numbers line up.
+never smaller than 15px. Only the cards of projects use 14px (`text-compact`), because many facts stand close together
+there. Quantities use tabular figures so that columns of numbers line up.
 
 The letter spacing belongs to the size, not to the place where it is used. Manrope has a narrow space, so headings get
 a slightly wider one.
@@ -83,6 +84,16 @@ Families, materials and services show the same needs from three sides. The home 
 the introduction (`HomeWaysToHelp`), because somebody with a truck and somebody with roof tiles look for different things.
 Each list keeps its own address and filters, and `NeedsTabs` above the heading switches between them. It takes along only
 the filters that all three have: search, priority and place. The menu has one entry for all of them.
+
+## The card of a project
+
+It answers two questions: whom, and with what. At most three needs, each with the icon of its category
+(`utils/category-icons.ts`), then how many more there are, and the bars. The description is only on the page of the project.
+On a phone the photograph is a small square next to the title.
+
+Most families keep the suggested title, so many cards would be called the same. The card then says what is needed ("Sanacija
+krova"), but only if all needs are of a known kind (`utils/project-card.ts`). Titles that families wrote themselves,
+addresses and the database stay as they are.
 
 ## The administration
 
