@@ -141,12 +141,15 @@ usePageSeo(() => ({
               }}
             </h2>
           </div>
-          <div v-if="projects.items.length > 0" class="mt-5 grid gap-6 sm:grid-cols-2">
+          <div
+            v-if="projects.items.length > 0"
+            class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+          >
             <ProjectCard
               v-for="(project, index) in projects.items"
               :key="project.id"
               :project="project"
-              :eager="index < 2"
+              :eager="index < 3"
             />
           </div>
           <UiEmpty

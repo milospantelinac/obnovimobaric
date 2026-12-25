@@ -203,11 +203,15 @@ export interface ProjectCard {
   lastActivityAt: string;
   completedAt: string | null;
   cover: PublicImage | null;
+  /** All photographs that visitors can see, including the cover. */
+  photoCount: number;
   progress: ProjectProgress;
   topNeeds: Pick<
     PublicRequirement,
-    'id' | 'type' | 'title' | 'priority' | 'remainingQuantity' | 'unit'
+    'id' | 'type' | 'category' | 'title' | 'priority' | 'remainingQuantity' | 'unit'
   >[];
+  /** The categories of everything that is still missing, also of what isn't in `topNeeds`. */
+  outstandingCategories: string[];
   outstandingCount: number;
 }
 
@@ -235,7 +239,10 @@ export interface OwnerProjectUpdate extends PublicProjectUpdate {
   isHidden: boolean;
 }
 
-export interface ProjectDetail extends Omit<ProjectCard, 'topNeeds' | 'summary'> {
+export interface ProjectDetail extends Omit<
+  ProjectCard,
+  'topNeeds' | 'summary' | 'photoCount' | 'outstandingCategories'
+> {
   description: string;
   damageDescription: string | null;
   assistanceSummary: string | null;

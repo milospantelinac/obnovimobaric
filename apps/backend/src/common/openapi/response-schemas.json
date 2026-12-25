@@ -1006,6 +1006,10 @@
           }
         ]
       },
+      "photoCount": {
+        "type": "number",
+        "description": "All photographs that visitors can see, including the cover."
+      },
       "progress": {
         "$ref": "#/definitions/ProjectProgress"
       },
@@ -1019,6 +1023,9 @@
             },
             "type": {
               "$ref": "#/definitions/RequirementType"
+            },
+            "category": {
+              "$ref": "#/definitions/CategoryRef"
             },
             "title": {
               "type": "string"
@@ -1046,6 +1053,7 @@
           "required": [
             "id",
             "type",
+            "category",
             "title",
             "priority",
             "remainingQuantity",
@@ -1053,6 +1061,13 @@
           ],
           "additionalProperties": false
         }
+      },
+      "outstandingCategories": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The categories of everything that is still missing, also of what isn't in `topNeeds`."
       },
       "outstandingCount": {
         "type": "number"
@@ -1070,8 +1085,10 @@
       "lastActivityAt",
       "completedAt",
       "cover",
+      "photoCount",
       "progress",
       "topNeeds",
+      "outstandingCategories",
       "outstandingCount"
     ],
     "additionalProperties": false

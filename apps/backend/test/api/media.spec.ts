@@ -5,6 +5,8 @@ import {
   IMAGE_VARIANTS,
   type OwnerImage,
   type OwnerProject,
+  type Paginated,
+  type ProjectCard,
   type ProjectDetail,
 } from '@obnovimo/shared';
 import sharp from 'sharp';
@@ -267,6 +269,32 @@ describe('arranging photographs', () => {
       beforeImageId: before.id,
     });
     expect(page.updates[0]).toMatchObject({ type: 'PHOTOS_ADDED' });
+  });
+
+  it('are counted on the card of the project, without those that visitors can not see', async () => {
+    const { owner, project } = await scenario.published(admin);
+    const extra = await owner.upload<OwnerImage>(
+      `/projects/${project.id}/images`,
+      await photograph(),
+    );
+    const card = async () => {
+      const { items } = await app
+        .client()
+        .get<Paginated<ProjectCard>>('/projects?sort=newest&pageSize=50');
+      return items.find(({ id }) => id === project.id);
+    };
+    const count = project.images.length + 1;
+    expect(await card()).toMatchObject({
+      photoCount: count,
+      outstandingCategories: [
+        ...new Set(project.requirements.map(({ category }) => category.slug)),
+      ],
+    });
+    await admin.post(`/admin/images/${extra.id}/visibility`, {
+      hidden: true,
+      reason: 'Na fotografiji se vidi registarska tablica.',
+    });
+    expect((await card())?.photoCount).toBe(count - 1);
   });
 
   it('is limited to thirty', async () => {

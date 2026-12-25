@@ -11,10 +11,10 @@ const { data } = await useAsyncData('home', async () => {
   const [statistics, urgent, newest, completed] = await Promise.all([
     optional(api.statistics()),
     optional(
-      api.projects.list({ status: active, priority: 'urgent', sort: 'urgent', pageSize: 3 }),
+      api.projects.list({ status: active, priority: 'urgent', sort: 'urgent', pageSize: 4 }),
     ),
-    optional(api.projects.list({ status: active, sort: 'newest', pageSize: 9 })),
-    optional(api.projects.list({ status: 'completed', sort: 'updated', pageSize: 3 })),
+    optional(api.projects.list({ status: active, sort: 'newest', pageSize: 12 })),
+    optional(api.projects.list({ status: 'completed', sort: 'updated', pageSize: 4 })),
   ]);
   return { statistics, urgent, newest, completed };
 });
@@ -22,13 +22,26 @@ const { data } = await useAsyncData('home', async () => {
 const urgent = computed(() => data.value?.urgent?.items ?? []);
 const active = computed(() => {
   const shown = new Set(urgent.value.map((project) => project.id));
-  return (data.value?.newest?.items ?? []).filter((project) => !shown.has(project.id)).slice(0, 6);
+  return (data.value?.newest?.items ?? []).filter((project) => !shown.has(project.id)).slice(0, 8);
 });
 const completed = computed(() => data.value?.completed?.items ?? []);
 
-/** A phone shows one card below the other, so it gets fewer of them. The rest is one link away. */
-const FEWER_FAMILIES = ['', '', '', 'max-sm:hidden', 'max-lg:hidden', 'max-lg:hidden'];
-const FEWER_COMPLETED = ['', '', 'max-lg:hidden'];
+/**
+ * Every row of cards is full: two on a tablet, three or four on a computer. A phone shows one card
+ * below the other, so it gets fewer of them. The rest is one link away.
+ */
+const FEWER_URGENT = ['', '', '', 'max-sm:hidden lg:hidden xl:flex'];
+const FEWER_FAMILIES = [
+  '',
+  '',
+  '',
+  'max-sm:hidden',
+  'max-lg:hidden',
+  'max-lg:hidden',
+  'max-xl:hidden',
+  'max-xl:hidden',
+];
+const FEWER_COMPLETED = ['', '', 'max-lg:hidden', 'max-xl:hidden'];
 
 const isUnavailable = computed(() => data.value !== undefined && data.value?.newest === null);
 
@@ -78,8 +91,13 @@ useStructuredData({
         Oznaku „hitno” potvrđuje administrator, prema unapred određenim razlozima. Ona nije procena
         bezbednosti objekta.
       </template>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-        <ProjectCard v-for="project in urgent" :key="project.id" :project="project" />
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ProjectCard
+          v-for="(project, index) in urgent"
+          :key="project.id"
+          :project="project"
+          :class="FEWER_URGENT[index]"
+        />
       </div>
     </SiteSection>
 
@@ -91,7 +109,7 @@ useStructuredData({
       <template #intro>
         Svaka porodica ima svoj projekat obnove. Pomozite u celini ili obezbedite samo jednu stavku.
       </template>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <ProjectCard
           v-for="(project, index) in active"
           :key="project.id"
@@ -107,7 +125,7 @@ useStructuredData({
       :more="{ label: 'Svi završeni projekti', to: '/projekti?status=completed' }"
     >
       <template #intro>Prikazane uz saglasnost porodica.</template>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         <ProjectCard
           v-for="(project, index) in completed"
           :key="project.id"

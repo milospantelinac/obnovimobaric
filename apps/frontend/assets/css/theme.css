@@ -38,7 +38,10 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
 
-  /* Nothing is smaller than 15px. */
+  /* Only for the cards of projects, where many facts stand close together. */
+  --text-compact: 0.875rem;
+  --text-compact--line-height: 1.35;
+  /* Everywhere else nothing is smaller than 15px. */
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
   --text-body: 1.0625rem;

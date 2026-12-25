@@ -58,6 +58,7 @@ const IMAGE_ORDER = [
 export const CARD_INCLUDE = {
   settlement: { select: { name: true, slug: true } },
   images: { where: { hiddenAt: null, isCover: true }, take: 1 },
+  _count: { select: { images: { where: { hiddenAt: null } } } },
   requirements: {
     orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
     select: {
@@ -69,6 +70,7 @@ export const CARD_INCLUDE = {
       unit: true,
       requiredQuantity: true,
       confirmedQuantity: true,
+      category: { select: { slug: true, name: true, group: true } },
     },
   },
 } satisfies Prisma.ReconstructionProjectInclude;

@@ -453,6 +453,7 @@ describe('completion', () => {
       .get<Paginated<ProjectCard>>('/projects?status=completed&category=pvc-stolarija&pageSize=50');
     expect(items.find(({ id }) => id === project.id)).toMatchObject({
       topNeeds: [],
+      outstandingCategories: [],
       outstandingCount: 0,
     });
     expect(await isListed(project.id, '&status=completed&category=cement')).toBe(false);
