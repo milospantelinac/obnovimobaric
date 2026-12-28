@@ -24,6 +24,7 @@ import { NotificationsModule } from './notifications/notifications.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { ProvidersModule } from './providers/providers.module.js';
+import { RemindersModule } from './reminders/reminders.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { RequirementsModule } from './requirements/requirements.module.js';
 import { StatisticsModule } from './statistics/statistics.module.js';
@@ -66,6 +67,7 @@ const validationPipe = new StandardSchemaValidationPipe({
     UsersModule,
     AdministrationModule,
     MaintenanceModule,
+    RemindersModule,
     HealthModule,
   ],
   providers: [

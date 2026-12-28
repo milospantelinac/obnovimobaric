@@ -36,6 +36,25 @@ const PAYLOADS: { [Type in NotificationType]: NotificationPayloads[Type] } = {
   OFFER_NOT_NEEDED: { projectTitle: EVIL, requirementTitle: EVIL },
   ACCOUNT_DELETION_REQUESTED: { deletionDate: '2026-12-26T10:00:00.000Z' },
   ACCOUNT_DELETED: {},
+  OFFERS_RECEIVED: {
+    projectId: 'p1',
+    donorName: EVIL,
+    donorContact: '060 000 001',
+    needs: [EVIL, 'Crep (120 komada)'],
+    description: EVIL,
+    availability: EVIL,
+  },
+  OFFERS_SENT: { needs: [EVIL, 'Crep (120 komada)'], projectCount: 2 },
+  OFFERS_WAITING: {
+    projectId: 'p1',
+    projectTitle: EVIL,
+    offers: [
+      { donorName: EVIL, requirementTitle: EVIL, createdAt: '2026-12-20T10:00:00.000Z' },
+      { donorName: 'Ana', requirementTitle: 'Crep', createdAt: '2026-12-21T10:00:00.000Z' },
+    ],
+  },
+  HELP_CHECK: { projectId: 'p1', projectTitle: EVIL, needs: [EVIL], needCount: 4 },
+  DRAFT_REMINDER: { projectId: 'p1', contactEmail: 'kontakt@example.org' },
 };
 
 describe('e-mail messages', () => {
@@ -72,5 +91,34 @@ describe('e-mail messages', () => {
     const { text } = renderNotification('OFFER_RECEIVED', PAYLOADS.OFFER_RECEIVED, CONTEXT);
     expect(text).toContain('Nikome ne šaljite novac');
     expect(text).toContain('> u dva reda');
+    const many = renderNotification('OFFERS_RECEIVED', PAYLOADS.OFFERS_RECEIVED, CONTEXT);
+    expect(many.text).toContain('Nikome ne šaljite novac');
+    expect(many.text).toContain('- Crep (120 komada)');
+  });
+
+  it('can be switched off, if they are sent again and again', () => {
+    for (const type of ['OFFERS_WAITING', 'HELP_CHECK'] as const) {
+      const { text } = renderNotification(type, PAYLOADS[type] as never, CONTEXT);
+      expect(text).toContain('https://example.org/nalog/podesavanja#podsetnici');
+    }
+  });
+
+  it('count in proper Serbian', () => {
+    const waiting = renderNotification('OFFERS_WAITING', PAYLOADS.OFFERS_WAITING, CONTEXT);
+    expect(waiting.subject).toBe('Vaš odgovor čekaju 2 ponude | Obnovimo Barič');
+    const check = renderNotification('HELP_CHECK', PAYLOADS.HELP_CHECK, CONTEXT);
+    expect(check.text).toContain('- i još 3 stavke');
+  });
+
+  it('never let a draft be mistaken for the official report', () => {
+    const { text } = renderNotification('DRAFT_REMINDER', PAYLOADS.DRAFT_REMINDER, CONTEXT);
+    expect(text).toContain('nije zvanična prijava');
+    expect(text).toContain('kontakt@example.org');
+    const without = renderNotification(
+      'DRAFT_REMINDER',
+      { projectId: 'p1', contactEmail: null },
+      CONTEXT,
+    );
+    expect(without.text).not.toContain('pozvaćemo');
   });
 });

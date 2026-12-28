@@ -14,6 +14,33 @@ import { Prisma } from '../generated/prisma/client.js';
 import { ACTIVE_PROJECT, OUTSTANDING, REQUIREMENT_INCLUDE } from '../projects/project.includes.js';
 import { toLocation, toPublicRequirement } from '../projects/project.mapper.js';
 
+const DIRECTORY_INCLUDE = {
+  ...REQUIREMENT_INCLUDE,
+  project: {
+    select: {
+      slug: true,
+      title: true,
+      approximateLocation: true,
+      settlement: { select: { name: true, slug: true } },
+      contact: { select: { isPublic: true } },
+    },
+  },
+} satisfies Prisma.RequirementInclude;
+
+type DirectoryRow = Prisma.RequirementGetPayload<{ include: typeof DIRECTORY_INCLUDE }>;
+
+function toDirectoryRequirement(row: DirectoryRow): DirectoryRequirement {
+  return {
+    ...toPublicRequirement(row),
+    project: {
+      slug: row.project.slug,
+      title: row.project.title,
+      location: toLocation(row.project),
+      hasPublicPhone: row.project.contact?.isPublic ?? false,
+    },
+  };
+}
+
 /** Everything that is still needed, across all families. */
 @Injectable()
 export class RequirementDirectoryService {
@@ -30,32 +57,29 @@ export class RequirementDirectoryService {
         where,
         // The most pressing first, and among those the ones that have waited longest.
         orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }, { id: 'asc' }],
-        include: {
-          ...REQUIREMENT_INCLUDE,
-          project: {
-            select: {
-              slug: true,
-              title: true,
-              approximateLocation: true,
-              settlement: { select: { name: true, slug: true } },
-              contact: { select: { isPublic: true } },
-            },
-          },
-        },
+        include: DIRECTORY_INCLUDE,
         ...pageOf(query),
       }),
     ]);
 
-    const items = rows.map((row): DirectoryRequirement => ({
-      ...toPublicRequirement(row),
-      project: {
-        slug: row.project.slug,
-        title: row.project.title,
-        location: toLocation(row.project),
-        hasPublicPhone: row.project.contact?.isPublic ?? false,
-      },
-    }));
-    return toPage(items, total, query);
+    return toPage(rows.map(toDirectoryRequirement), total, query);
+  }
+
+  /** The whole list on one page, for companies that prepare a larger donation. */
+  async listAll(): Promise<DirectoryRequirement[]> {
+    const rows = await this.prisma.requirement.findMany({
+      where: { ...OUTSTANDING, project: ACTIVE_PROJECT },
+      orderBy: [
+        { type: 'asc' },
+        { category: { sortOrder: 'asc' } },
+        { category: { name: 'asc' } },
+        { project: { publishedAt: 'asc' } },
+        { createdAt: 'asc' },
+        { id: 'asc' },
+      ],
+      include: DIRECTORY_INCLUDE,
+    });
+    return rows.map(toDirectoryRequirement);
   }
 
   /**

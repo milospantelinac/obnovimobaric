@@ -83,7 +83,13 @@ usePageSeo({
           </li>
           <li>
             <strong>Ponuda pomoći:</strong> ime, telefon ili e-pošta i poruka onoga ko nudi pomoć.
-            Vidi ih samo porodica kojoj je ponuda upućena.
+            Vidi ih samo porodica kojoj je ponuda upućena. Administrator vidi samo da porodica ima
+            ponudu bez odgovora, da bi mogao da je podseti.
+          </li>
+          <li>
+            <strong>Podsetnici:</strong> na adresu iz naloga povremeno šaljemo poruku o ponudi bez
+            odgovora, o nedovršenoj prijavi i pitanje da li je pomoć stigla. Možete da ih isključite
+            u podešavanjima naloga.
           </li>
           <li>
             <strong>Javna ponuda na spisku „Ko nudi pomoć”:</strong> ime ili naziv, opis, mesto i

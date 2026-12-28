@@ -30,6 +30,8 @@ const showsOffers = computed(() => (offers.value?.total ?? 0) > 0 || !showsProje
     <!-- The card with the tabs says where we are; the heading is kept for screen readers. -->
     <h1 class="sr-only" tabindex="-1">Moj nalog</h1>
 
+    <SiteOfficialReport v-if="showsProjects" />
+
     <section v-if="showsProjects" aria-labelledby="projects-title">
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <h2 id="projects-title" class="text-h2">Moji projekti</h2>

@@ -39,6 +39,7 @@ const quantities = computed(() => {
   >
     <div class="flex flex-wrap gap-2">
       <RequirementStatus :status="requirement.status" />
+      <ArrangementTag :need="requirement" />
       <PriorityTag v-if="isOutstanding" :priority="requirement.priority" />
     </div>
     <h4 class="text-h3 mt-3">{{ requirement.title }}</h4>
@@ -90,6 +91,9 @@ const quantities = computed(() => {
 
     <!-- At the lower edge, so that buttons of cards next to each other stand in one line. -->
     <div v-if="isOutstanding" class="mt-auto pt-5">
+      <p v-if="requirement.arrangement === 'FULL'" class="text-small text-ink-soft mb-3">
+        Porodica se već dogovorila sa nekim, ali pomoć još nije stigla.
+      </p>
       <UiButton variant="secondary" block @click="emit('offer')">
         Mogu da pomognem<span class="sr-only">: {{ requirement.title }}</span>
       </UiButton>

@@ -8,21 +8,21 @@ for, and delete it when it is no longer needed.**
 
 ## Which data, and who sees it
 
-| Data                                                                                                          | What for                                              | Who sees it on the site                                                                                |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| **Account**: name, e-mail address, password (only as a hash)                                                  | Signing in, messages                                  | The person. Administrators see the name and the address                                                |
-| **Account**: phone number and hours, if somebody enters them                                                  | Filled in for them in the next project                | The person                                                                                             |
-| **Project**: title, description, approximate place, photographs, needs, posts                                 | So that people know how to help                       | Everybody, after the family has agreed and an administrator has read it                                |
-| **Public contact**: a name of the family's choice, hours, phone number                                        | So that people can call                               | Everybody who asks for the number, only with a separate consent                                        |
-| **Offer**: name, phone number or e-mail address, message                                                      | So that the family can answer                         | The family it was sent to, and the donor. Administrators don't see it                                  |
-| **Received help**: what and how much, and a private note about who brought it                                 | So that it is clear what is still needed              | What and how much: everybody. The note: only the family                                                |
-| **Organization**: name, activity, description, logo, website, contact                                         | So that help gets recognition, if wanted              | Everybody, after a review. The contact and the name next to a delivery only if the organization agreed |
-| **Offer of help on the public list**: name, description, place, phone number                                  | So that families can call by themselves               | Everybody, with a consent and after a review. The number only to whoever asks for it                   |
-| **Visits**: IP address, country, device, browser, where somebody came from, first page, time, number of pages | To know how people find the site, and to notice abuse | Administrators                                                                                         |
-| **Report of abuse**: text, and a contact if somebody leaves one                                               | So that somebody can look into it                     | Administrators                                                                                         |
-| **Devices**: name of the browser and times of signing in                                                      | So that people recognize a foreign device             | The person                                                                                             |
-| **Consents**: which, for which version of the text, when given and withdrawn                                  | To be able to prove them                              | The person                                                                                             |
-| **Decisions of administrators**                                                                               | So that they can be checked                           | Administrators. The family sees those about its project                                                |
+| Data                                                                                                          | What for                                              | Who sees it on the site                                                                                   |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| **Account**: name, e-mail address, password (only as a hash)                                                  | Signing in, messages                                  | The person. Administrators see the name and the address                                                   |
+| **Account**: phone number and hours, if somebody enters them                                                  | Filled in for them in the next project                | The person                                                                                                |
+| **Project**: title, description, approximate place, photographs, needs, posts                                 | So that people know how to help                       | Everybody, after the family has agreed and an administrator has read it                                   |
+| **Public contact**: a name of the family's choice, hours, phone number                                        | So that people can call                               | Everybody who asks for the number, only with a separate consent                                           |
+| **Offer**: name, phone number or e-mail address, message                                                      | So that the family can answer                         | The family it was sent to, and the donor. Administrators see only that a family has one without an answer |
+| **Received help**: what and how much, and a private note about who brought it                                 | So that it is clear what is still needed              | What and how much: everybody. The note: only the family                                                   |
+| **Organization**: name, activity, description, logo, website, contact                                         | So that help gets recognition, if wanted              | Everybody, after a review. The contact and the name next to a delivery only if the organization agreed    |
+| **Offer of help on the public list**: name, description, place, phone number                                  | So that families can call by themselves               | Everybody, with a consent and after a review. The number only to whoever asks for it                      |
+| **Visits**: IP address, country, device, browser, where somebody came from, first page, time, number of pages | To know how people find the site, and to notice abuse | Administrators                                                                                            |
+| **Report of abuse**: text, and a contact if somebody leaves one                                               | So that somebody can look into it                     | Administrators                                                                                            |
+| **Devices**: name of the browser and times of signing in                                                      | So that people recognize a foreign device             | The person                                                                                                |
+| **Consents**: which, for which version of the text, when given and withdrawn                                  | To be able to prove them                              | The person                                                                                                |
+| **Decisions of administrators**                                                                               | So that they can be checked                           | Administrators. The family sees those about its project                                                   |
 
 Whoever runs the server can technically read everything in the database and in the backups. Keep that circle small.
 
@@ -46,6 +46,13 @@ If the site ever gets cookies for statistics or advertising, the notice isn't en
 just as easily, and nothing may be set before they agree.
 The buttons for Facebook, Viber and WhatsApp are ordinary links, so those companies learn something only when somebody
 presses them.
+
+## Reminders
+
+Three messages go out without anybody having done something: an offer waits for an answer, an application was never
+finished, and "Has anything arrived?". They go only to confirmed addresses, one in three days at most, and can be switched off
+in the settings of the account (`remindersEnabled`). The days are in `REMINDER_DAYS` in `packages/shared/src/constants.ts`.
+They are off until `REMINDERS_ENABLED=true` is in `.env`.
 
 ## The phone number
 

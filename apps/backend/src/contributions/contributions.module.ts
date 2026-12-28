@@ -1,8 +1,16 @@
 import { Body, Controller, Get, HttpCode, Module, Param, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { DonorOffer, OwnerContribution, OwnerOffer, Paginated } from '@obnovimo/shared';
+import type {
+  BulkOfferResult,
+  DonorOffer,
+  OwnerContribution,
+  OwnerOffer,
+  Paginated,
+} from '@obnovimo/shared';
 import {
+  type BulkOfferData,
+  bulkOfferSchema,
   cancelOfferByTokenSchema,
   type ConfirmContributionData,
   confirmContributionSchema,
@@ -114,6 +122,22 @@ class OffersController {
     @Query({ schema: pageQuerySchema }) query: PageQuery,
   ): Promise<Paginated<DonorOffer>> {
     return this.offers.listOwn(user, query);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Captcha()
+  @Post('bulk')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Offer help for several needs at once, also of different families',
+    description: 'For companies and organizations. Needs an account with a confirmed address.',
+  })
+  @ApiResult('BulkOfferResult')
+  createMany(
+    @CurrentUser() user: AuthContext,
+    @Body({ schema: bulkOfferSchema }) data: BulkOfferData,
+  ): Promise<BulkOfferResult> {
+    return this.offers.createMany(user, data);
   }
 
   @Public()

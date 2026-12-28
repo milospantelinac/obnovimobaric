@@ -31,6 +31,14 @@ export const REQUIREMENT_INCLUDE = {
   category: { select: { slug: true, name: true, group: true, safetyNote: true } },
   material: true,
   service: true,
+  // Only amounts. Who offered is never a part of a public query.
+  offers: {
+    where: { status: { in: ['ACCEPTED', 'SCHEDULED'] } },
+    select: {
+      quantity: true,
+      contributions: { where: { status: 'CONFIRMED' }, select: { quantity: true } },
+    },
+  },
 } satisfies Prisma.RequirementInclude;
 
 export type RequirementRow = Prisma.RequirementGetPayload<{ include: typeof REQUIREMENT_INCLUDE }>;
@@ -58,6 +66,7 @@ const IMAGE_ORDER = [
 export const CARD_INCLUDE = {
   settlement: { select: { name: true, slug: true } },
   images: { where: { hiddenAt: null, isCover: true }, take: 1 },
+  _count: { select: { images: { where: { hiddenAt: null } } } },
   requirements: {
     orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
     select: {
@@ -69,6 +78,7 @@ export const CARD_INCLUDE = {
       unit: true,
       requiredQuantity: true,
       confirmedQuantity: true,
+      category: { select: { slug: true, name: true, group: true } },
     },
   },
 } satisfies Prisma.ReconstructionProjectInclude;

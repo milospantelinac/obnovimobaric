@@ -80,6 +80,8 @@ const STEPS = [
       Vama.
     </SitePageHeader>
 
+    <div class="shell pb-8"><SiteOfficialReport /></div>
+
     <div class="shell grid gap-x-16 gap-y-12 pb-16 lg:grid-cols-[minmax(0,1fr)_24rem] lg:pb-24">
       <div class="max-w-(--container-form)">
         <p v-if="view === 'waiting'" role="status" class="text-ink-soft py-8">Učitavanje…</p>

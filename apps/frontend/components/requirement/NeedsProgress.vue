@@ -5,7 +5,7 @@ import type { ProjectProgress } from '@obnovimo/shared';
 /** How far a project is: one row of boxes for materials and one for services. */
 const props = defineProps<{
   progress: ProjectProgress;
-  /** On a card there is no room for the explanation of every kind of box. */
+  /** On a card there is no room for the explanation of every kind of box, only for the numbers. */
   compact?: boolean;
 }>();
 
@@ -23,7 +23,7 @@ const lines = computed(() =>
         count: line.total - line.done - line.partial,
         full: 0,
       },
-    ].filter(({ key, count }) => count > 0 && (!props.compact || key === 'partial')),
+    ].filter(({ count }) => count > 0),
   })),
 );
 </script>
@@ -31,24 +31,40 @@ const lines = computed(() =>
 <template>
   <ul>
     <li v-for="line in lines" :key="line.key">
-      <p class="flex flex-wrap items-center justify-between gap-x-4">
-        <span class="flex items-center gap-2 font-semibold">
+      <p
+        class="flex flex-wrap items-center justify-between"
+        :class="compact ? 'gap-x-1.5' : 'gap-x-4'"
+      >
+        <span class="flex items-center font-semibold" :class="compact ? 'gap-1.5' : 'gap-2'">
           <component
             :is="ICONS[line.key]"
-            :size="20"
+            :size="compact ? 17 : 20"
             class="text-forest shrink-0"
             aria-hidden="true"
           />
           {{ line.label }}
         </span>
-        <span class="figures">
+        <span v-if="compact" class="figures">
+          <span v-if="line.partial > 0" class="text-ink-soft"
+            >{{ line.words.partial }} {{ line.partial }}<span aria-hidden="true"> · </span></span
+          >
+          <span class="sr-only">{{ line.words.done }}</span>
+          {{ ' ' }}<strong class="font-bold">{{ line.done }} od {{ line.total }}</strong>
+        </span>
+        <span v-else class="figures">
           {{ line.words.done }}
           <strong class="font-bold">{{ line.done }} od {{ line.total }}</strong>
         </span>
       </p>
-      <UiMeasure :done="line.done" :partial="line.partial" :total="line.total" class="mt-1.5" />
+      <UiMeasure
+        :done="line.done"
+        :partial="line.partial"
+        :total="line.total"
+        :slim="compact"
+        :class="compact ? 'mt-1' : 'mt-1.5'"
+      />
       <ul
-        v-if="line.legend.length > 0"
+        v-if="!compact && line.legend.length > 0"
         class="text-small text-ink-soft figures mt-2 flex flex-wrap gap-x-4 gap-y-1"
       >
         <li v-for="item in line.legend" :key="item.key" class="flex items-center gap-1.5">

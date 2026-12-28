@@ -11,6 +11,8 @@ const props = withDefaults(
     total: number;
     /** Started but not finished. */
     partial?: number;
+    /** Lower boxes, for a card with little room. */
+    slim?: boolean;
   }>(),
   { partial: 0 },
 );
@@ -37,8 +39,8 @@ const boxes = computed(() => {
     <span
       v-for="(full, index) in boxes"
       :key="index"
-      class="rounded-control block h-4 min-w-0 flex-1 overflow-hidden border"
-      :class="full > 0 ? 'border-forest' : 'border-field'"
+      class="rounded-control block min-w-0 flex-1 overflow-hidden border"
+      :class="[full > 0 ? 'border-forest' : 'border-field', slim ? 'h-2.5' : 'h-4']"
     >
       <!-- Widths are attributes, because the security policy allows no inline styles. -->
       <svg class="hatch block h-full w-full bg-white">

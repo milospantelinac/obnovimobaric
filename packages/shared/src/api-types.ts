@@ -6,6 +6,7 @@
  * owner's identity.
  */
 import type {
+  Arrangement,
   ConsentType,
   ContactMethod,
   ContributionStatus,
@@ -149,6 +150,10 @@ export interface PublicRequirement {
   requiredQuantity: number | null;
   confirmedQuantity: number;
   remainingQuantity: number | null;
+  /** Agreed with somebody, but not here yet. It never counts as help that has arrived. */
+  arrangement: Arrangement;
+  /** How much of what is missing was agreed, if only a part was and the amount is known. */
+  arrangedQuantity: number | null;
   material: MaterialDetails | null;
   service: ServiceDetails | null;
   safetyNote: string | null;
@@ -160,6 +165,8 @@ export interface OwnerRequirement extends PublicRequirement {
   categoryId: string;
   urgencyStatus: UrgencyStatus;
   urgencyCriterion: UrgencyCriterion | null;
+  /** The family itself said that this is arranged, for example over the phone. */
+  markedArranged: boolean;
   openOffers: number;
   contributionCount: number;
 }
@@ -203,11 +210,15 @@ export interface ProjectCard {
   lastActivityAt: string;
   completedAt: string | null;
   cover: PublicImage | null;
+  /** All photographs that visitors can see, including the cover. */
+  photoCount: number;
   progress: ProjectProgress;
   topNeeds: Pick<
     PublicRequirement,
-    'id' | 'type' | 'title' | 'priority' | 'remainingQuantity' | 'unit'
+    'id' | 'type' | 'category' | 'title' | 'priority' | 'remainingQuantity' | 'unit'
   >[];
+  /** The categories of everything that is still missing, also of what isn't in `topNeeds`. */
+  outstandingCategories: string[];
   outstandingCount: number;
 }
 
@@ -235,7 +246,10 @@ export interface OwnerProjectUpdate extends PublicProjectUpdate {
   isHidden: boolean;
 }
 
-export interface ProjectDetail extends Omit<ProjectCard, 'topNeeds' | 'summary'> {
+export interface ProjectDetail extends Omit<
+  ProjectCard,
+  'topNeeds' | 'summary' | 'photoCount' | 'outstandingCategories'
+> {
   description: string;
   damageDescription: string | null;
   assistanceSummary: string | null;
@@ -370,6 +384,14 @@ export interface OwnerOffer {
 
 /* -------------------------------------------------------------------- donor */
 
+/** What came of an offer for several needs at once. */
+export interface BulkOfferResult {
+  sent: number;
+  projectCount: number;
+  /** Titles of needs that were closed in the meantime, or for which this person already offered. */
+  skipped: string[];
+}
+
 export interface DonorOffer {
   id: string;
   requirement: { id: string; title: string; type: RequirementType; unit: MeasurementUnit | null };
@@ -473,6 +495,7 @@ export interface GivenConsent {
 export interface UserProfile extends SessionUser {
   phone: string | null;
   contactHours: string | null;
+  remindersEnabled: boolean;
   createdAt: string;
   consents: GivenConsent[];
 }
@@ -517,7 +540,22 @@ export interface AdminOverview {
   openReports: number;
   pendingOrganizations: number;
   pendingProviders: number;
+  waitingOffers: number;
   failedNotifications: number;
+}
+
+/**
+ * A family that hasn't answered for a while. Who offered and what isn't here: that is between the
+ * donor and the family.
+ */
+export interface AdminWaitingOffers {
+  project: { id: string; slug: string; title: string; location: ProjectLocation };
+  owner: { displayName: string; email: string };
+  /** Only if the family made it public. */
+  publicPhone: string | null;
+  offerCount: number;
+  oldestAt: string;
+  remindedAt: string | null;
 }
 
 export interface AdminStatistics extends PublicStatistics {

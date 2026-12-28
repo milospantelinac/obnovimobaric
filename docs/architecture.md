@@ -50,26 +50,27 @@ convenience.
 
 ## Backend modules
 
-| Module           | Responsibility                                                                     |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `auth`           | Registration, login, rotating sessions, CSRF, e-mail verification, password reset  |
-| `users`          | Profile, data export, account deletion                                             |
-| `projects`       | Reconstruction projects, lifecycle, public directory, contact and consent, updates |
-| `requirements`   | Material and service needs, aggregated directories                                 |
-| `categories`     | Material and service categories                                                    |
-| `contributions`  | Offers of help, and confirmed deliveries with transactional quantity tracking      |
-| `organizations`  | Optional company profiles                                                          |
-| `providers`      | The public list of those who offer material, work or transport                     |
-| `visits`         | Counts visits: country, source, device. For administrators only                    |
-| `media`          | Upload validation, re-encoding, controlled file delivery                           |
-| `reports`        | Abuse reports from visitors                                                        |
-| `notifications`  | Transactional e-mail through a database outbox                                     |
-| `statistics`     | Public figures, always counted from the database                                   |
-| `administration` | Moderation, user management, audit log                                             |
-| `maintenance`    | Deletes and anonymizes what is no longer needed, every hour and every night        |
-| `initiative`     | Name and settlements: everything that makes this instance "Barič"                  |
-| `health`         | Whether the database and the folder for photographs work                           |
-| `common`         | Prisma, configuration, errors, logging, guards                                     |
+| Module           | Responsibility                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `auth`           | Registration, login, rotating sessions, CSRF, e-mail verification, password reset   |
+| `users`          | Profile, data export, account deletion                                              |
+| `projects`       | Reconstruction projects, lifecycle, public directory, contact and consent, updates  |
+| `requirements`   | Material and service needs, aggregated directories                                  |
+| `categories`     | Material and service categories                                                     |
+| `contributions`  | Offers of help, and confirmed deliveries with transactional quantity tracking       |
+| `organizations`  | Optional company profiles                                                           |
+| `providers`      | The public list of those who offer material, work or transport                      |
+| `visits`         | Counts visits: country, source, device. For administrators only                     |
+| `media`          | Upload validation, re-encoding, controlled file delivery                            |
+| `reports`        | Abuse reports from visitors                                                         |
+| `notifications`  | Transactional e-mail through a database outbox                                      |
+| `reminders`      | Once a day: offers without an answer, unfinished applications, "has anything come?" |
+| `statistics`     | Public figures, always counted from the database                                    |
+| `administration` | Moderation, user management, audit log                                              |
+| `maintenance`    | Deletes and anonymizes what is no longer needed, every hour and every night         |
+| `initiative`     | Name and settlements: everything that makes this instance "Barič"                   |
+| `health`         | Whether the database and the folder for photographs work                            |
+| `common`         | Prisma, configuration, errors, logging, guards                                      |
 
 ## Decisions worth knowing about
 

@@ -11,6 +11,7 @@ import type {
   AdminStatistics,
   AdminUserRow,
   AdminVerification,
+  AdminWaitingOffers,
   AuditLogEntry,
   Paginated,
 } from '@obnovimo/shared';
@@ -240,6 +241,13 @@ export class AdministrationController {
   @ApiResult('AdminStatistics')
   statistics(): Promise<AdminStatistics> {
     return this.administration.getStatistics();
+  }
+
+  @Get('waiting-offers')
+  @ApiOperation({ summary: 'Families that haven’t answered an offer for some days' })
+  @ApiResult('AdminWaitingOffers', { list: true })
+  listWaitingOffers(): Promise<AdminWaitingOffers[]> {
+    return this.administration.listWaitingOffers();
   }
 
   @Get('users')

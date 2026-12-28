@@ -130,6 +130,11 @@ usePageSeo({
           poređane po abecedi.
         </p>
         <p>
+          Na <NuxtLink to="/spisak-za-firme">spisku za firme</NuxtLink> je sve što nedostaje, po
+          vrsti ili po kući. Možete da ga preuzmete za Excel i da jednom ponudom preuzmete više
+          kuća.
+        </p>
+        <p>
           <NuxtLink to="/registracija?vrsta=organizacija">Otvorite nalog organizacije</NuxtLink>
         </p>
       </section>

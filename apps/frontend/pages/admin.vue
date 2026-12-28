@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   ScrollText,
   Settings,
   Tags,
@@ -48,6 +49,12 @@ const groups = computed<{ title: string; items: Entry[] }[]>(() => [
         to: '/admin/projekti',
         icon: FolderOpen,
         count: overview.value?.pendingProjects,
+      },
+      {
+        label: 'Ponude bez odgovora',
+        to: '/admin/ponude',
+        icon: MessageSquareText,
+        count: overview.value?.waitingOffers,
       },
       { label: 'Prijave', to: '/admin/prijave', icon: Flag, count: overview.value?.openReports },
       {

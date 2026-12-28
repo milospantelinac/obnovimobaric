@@ -7,8 +7,8 @@ For administrators and for those who prepare them. The names of buttons are in S
 An administrator makes sure that **nothing private, dangerous or false becomes public**. That is all.
 
 Administrators don't choose who gets help, don't pass on messages, don't arrange anything and don't confirm
-deliveries. The platform doesn't let them: they can't see the offers that a family gets, and only the family can say
-that something has arrived. If a family can't manage alone, a relative or a neighbour can fill in the form
+deliveries. The platform doesn't let them: they can't see the offers that a family gets, only that one has been waiting
+for an answer, and only the family can say that something has arrived. If a family can't manage alone, a relative or a neighbour can fill in the form
 with them.
 
 An approval means: the text is understandable and nothing private can be seen. **It doesn't mean that the
@@ -23,7 +23,9 @@ The first page of the administration ("Pregled") shows what is waiting. In this 
    long families wait.
 3. **Projekti izmenjeni posle pregleda.** These changes are already public.
 4. **Zahtevi za oznaku „hitno”.**
-5. **Profili organizacija.**
+5. **Ponude bez odgovora.** Somebody wants to help and the family hasn't answered for more than two days. Call the family or
+   write to it. You don't see who offered or what.
+6. **Profili organizacija.**
 
 ## A new project
 

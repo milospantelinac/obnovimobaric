@@ -124,6 +124,30 @@ export class RequirementsService {
     return toOwnerRequirement(row);
   }
 
+  /**
+   * "Somebody will bring this", for help that was agreed over the phone. It is only a label: nothing
+   * is counted, and the need stays open until the family confirms that the help is there.
+   */
+  async setArranged(
+    auth: AuthContext,
+    requirementId: string,
+    arranged: boolean,
+  ): Promise<OwnerRequirement> {
+    const row = await this.prisma.$transaction(async (tx) => {
+      const { project, requirement } = await this.state.lockOwn(tx, auth, requirementId);
+      this.access.assertEditable(project);
+      if (requirement.status !== 'OPEN' && requirement.status !== 'PARTIALLY_FULFILLED') {
+        throw AppError.conflict('REQUIREMENT_CLOSED', 'Ova potreba više nije otvorena.');
+      }
+      await tx.requirement.update({
+        where: { id: requirementId },
+        data: { arrangedAt: arranged ? (requirement.arrangedAt ?? new Date()) : null },
+      });
+      return this.state.recalculate(tx, requirementId);
+    });
+    return toOwnerRequirement(row);
+  }
+
   /** "We don't need this any more." What has already arrived stays recorded. */
   async cancel(auth: AuthContext, requirementId: string): Promise<OwnerRequirement> {
     const row = await this.prisma.$transaction(async (tx) => {
@@ -131,7 +155,10 @@ export class RequirementsService {
       this.access.assertEditable(project);
       if (requirement.status === 'CANCELLED') return requirement;
 
-      await tx.requirement.update({ where: { id: requirementId }, data: { status: 'CANCELLED' } });
+      await tx.requirement.update({
+        where: { id: requirementId },
+        data: { status: 'CANCELLED', arrangedAt: null },
+      });
       await this.openOffers.close(tx, project, requirementId);
       return this.finish(tx, project, requirementId);
     });

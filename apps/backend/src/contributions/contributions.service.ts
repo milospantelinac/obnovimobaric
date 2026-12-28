@@ -91,6 +91,9 @@ export class ContributionsService {
         include: CONTRIBUTION_INCLUDE,
       });
 
+      // What was agreed has come. If the rest is agreed too, the family says so again; a label that
+      // nobody takes off would keep others from helping.
+      await tx.requirement.update({ where: { id: requirementId }, data: { arrangedAt: null } });
       await this.requirements.recalculate(tx, requirementId);
       if (offer) await this.updateOffer(tx, offer);
       await tx.projectUpdate.create({

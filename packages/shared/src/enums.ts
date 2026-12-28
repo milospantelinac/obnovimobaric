@@ -209,8 +209,17 @@ export const NOTIFICATION_TYPES = [
   'OFFER_NOT_NEEDED',
   'ACCOUNT_DELETION_REQUESTED',
   'ACCOUNT_DELETED',
+  'OFFERS_RECEIVED',
+  'OFFERS_SENT',
+  'OFFERS_WAITING',
+  'HELP_CHECK',
+  'DRAFT_REMINDER',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+/** Whether somebody has already agreed to bring what is still missing. */
+export const ARRANGEMENTS = ['NONE', 'PARTIAL', 'FULL'] as const;
+export type Arrangement = (typeof ARRANGEMENTS)[number];
 
 export const VISIT_DEVICES = ['MOBILE', 'TABLET', 'DESKTOP'] as const;
 export type VisitDevice = (typeof VISIT_DEVICES)[number];

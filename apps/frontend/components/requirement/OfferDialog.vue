@@ -77,6 +77,10 @@ const isTooMuch = computed(
         <p class="font-semibold">{{ requirement.title }}</p>
         <p v-if="remaining" class="text-ink-soft">Još je potrebno: {{ remaining }}</p>
       </div>
+      <UiAlert v-if="requirement.arrangement === 'FULL'" class="mt-4">
+        Porodica se već dogovorila sa nekim oko ovoga. Pogledajte da li im treba nešto drugo, ili
+        ostavite ponudu za slučaj da dogovor propadne.
+      </UiAlert>
 
       <div v-if="project.contact.hasPublicPhone" class="mt-7">
         <h3 class="text-h3">Najbrže je da pozovete</h3>

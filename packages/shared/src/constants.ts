@@ -5,6 +5,8 @@ export const LIMITS = {
   imageBytes: 12 * 1024 * 1024,
   imageMinSide: 320,
   openOffersPerRequirement: 50,
+  /** Needs that a company can take over with one form. */
+  needsPerBulkOffer: 40,
 
   title: { min: 8, max: 90 },
   /** Enough to say what happened, short enough that nobody is discouraged. */
@@ -38,6 +40,20 @@ export const RETENTION_DAYS = {
   failedNotifications: 30,
   /** Includes the IP address, so nothing about a visit outlives this. */
   visits: 90,
+} as const;
+
+/**
+ * After how many days a family gets a message. Each one can be switched off in the settings of the
+ * account, and nobody gets two of them within `quiet` days.
+ */
+export const REMINDER_DAYS = {
+  /** An offer without an answer. Once for each offer. */
+  waitingOffers: 2,
+  /** "Has anything arrived?", as long as something is missing. */
+  helpCheck: 14,
+  /** An application that was started and left. Once. */
+  unfinishedDraft: 3,
+  quiet: 3,
 } as const;
 
 export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

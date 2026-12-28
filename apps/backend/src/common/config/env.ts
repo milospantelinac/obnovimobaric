@@ -52,6 +52,10 @@ const envSchema = z
     CAPTCHA_ENABLED: flag(true),
     PHONE_REVEALS_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(60),
     BACKGROUND_JOBS_ENABLED: flag(true),
+    /** Messages that nobody asked for, such as "Has anything arrived?". Off until somebody decides. */
+    REMINDERS_ENABLED: flag(false),
+    /** Where people can write when they need help with the site. Named in the reminders. */
+    CONTACT_EMAIL: optionalText,
   })
   .superRefine((env, context) => {
     if (env.NODE_ENV !== 'production') return;
