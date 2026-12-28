@@ -127,6 +127,7 @@ function erase(need: OwnerRequirement): Promise<boolean> {
       >
         <div class="flex flex-wrap gap-2">
           <RequirementStatus :status="need.status" />
+          <ArrangementTag :need="need" />
           <PriorityTag v-if="isOutstanding(need)" :priority="need.priority" />
         </div>
         <div class="mt-3 flex flex-wrap items-baseline">
@@ -167,6 +168,7 @@ function erase(need: OwnerRequirement): Promise<boolean> {
             >{{ pluralize(need.openOffers, PLURALS.offer)
             }}<span class="sr-only"> za: {{ need.title }}</span></NuxtLink
           >
+          <ArrangementButton v-if="canEdit && wasPublished && isOutstanding(need)" :need="need" />
           <template v-if="canEdit">
             <button type="button" class="link min-h-11" @click="editing = need">
               Izmeni<span class="sr-only">: {{ need.title }}</span>

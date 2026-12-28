@@ -540,6 +540,17 @@
           "null"
         ]
       },
+      "arrangement": {
+        "$ref": "#/definitions/Arrangement",
+        "description": "Agreed with somebody, but not here yet. It never counts as help that has arrived."
+      },
+      "arrangedQuantity": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "How much of what is missing was agreed, if only a part was and the amount is known."
+      },
       "material": {
         "anyOf": [
           {
@@ -585,6 +596,8 @@
       "requiredQuantity",
       "confirmedQuantity",
       "remainingQuantity",
+      "arrangement",
+      "arrangedQuantity",
       "material",
       "service",
       "safetyNote",
@@ -609,6 +622,14 @@
       "NORMAL",
       "HIGH",
       "URGENT"
+    ]
+  },
+  "Arrangement": {
+    "type": "string",
+    "enum": [
+      "NONE",
+      "PARTIAL",
+      "FULL"
     ]
   },
   "OwnerRequirement": {
@@ -663,6 +684,17 @@
           "null"
         ]
       },
+      "arrangement": {
+        "$ref": "#/definitions/Arrangement",
+        "description": "Agreed with somebody, but not here yet. It never counts as help that has arrived."
+      },
+      "arrangedQuantity": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "How much of what is missing was agreed, if only a part was and the amount is known."
+      },
       "material": {
         "anyOf": [
           {
@@ -711,6 +743,10 @@
           }
         ]
       },
+      "markedArranged": {
+        "type": "boolean",
+        "description": "The family itself said that this is arranged, for example over the phone."
+      },
       "openOffers": {
         "type": "number"
       },
@@ -719,6 +755,8 @@
       }
     },
     "required": [
+      "arrangedQuantity",
+      "arrangement",
       "category",
       "categoryId",
       "confirmedQuantity",
@@ -726,6 +764,7 @@
       "createdAt",
       "description",
       "id",
+      "markedArranged",
       "material",
       "openOffers",
       "priority",
@@ -836,6 +875,17 @@
           "null"
         ]
       },
+      "arrangement": {
+        "$ref": "#/definitions/Arrangement",
+        "description": "Agreed with somebody, but not here yet. It never counts as help that has arrived."
+      },
+      "arrangedQuantity": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "description": "How much of what is missing was agreed, if only a part was and the amount is known."
+      },
       "material": {
         "anyOf": [
           {
@@ -894,6 +944,8 @@
       }
     },
     "required": [
+      "arrangedQuantity",
+      "arrangement",
       "category",
       "confirmedQuantity",
       "createdAt",
@@ -2298,6 +2350,31 @@
       "FULFILLED"
     ]
   },
+  "BulkOfferResult": {
+    "type": "object",
+    "properties": {
+      "sent": {
+        "type": "number"
+      },
+      "projectCount": {
+        "type": "number"
+      },
+      "skipped": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "Titles of needs that were closed in the meantime, or for which this person already offered."
+      }
+    },
+    "required": [
+      "sent",
+      "projectCount",
+      "skipped"
+    ],
+    "additionalProperties": false,
+    "description": "What came of an offer for several needs at once."
+  },
   "DonorOffer": {
     "type": "object",
     "properties": {
@@ -2903,6 +2980,9 @@
           "null"
         ]
       },
+      "remindersEnabled": {
+        "type": "boolean"
+      },
       "createdAt": {
         "type": "string"
       },
@@ -2923,6 +3003,7 @@
       "emailVerified",
       "id",
       "phone",
+      "remindersEnabled",
       "roles",
       "status"
     ],
@@ -3066,6 +3147,9 @@
       "pendingProviders": {
         "type": "number"
       },
+      "waitingOffers": {
+        "type": "number"
+      },
       "failedNotifications": {
         "type": "number"
       }
@@ -3077,9 +3161,84 @@
       "openReports",
       "pendingOrganizations",
       "pendingProviders",
+      "waitingOffers",
       "failedNotifications"
     ],
     "additionalProperties": false
+  },
+  "AdminWaitingOffers": {
+    "type": "object",
+    "properties": {
+      "project": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/definitions/ProjectLocation"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "owner": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName",
+          "email"
+        ],
+        "additionalProperties": false
+      },
+      "publicPhone": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Only if the family made it public."
+      },
+      "offerCount": {
+        "type": "number"
+      },
+      "oldestAt": {
+        "type": "string"
+      },
+      "remindedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "project",
+      "owner",
+      "publicPhone",
+      "offerCount",
+      "oldestAt",
+      "remindedAt"
+    ],
+    "additionalProperties": false,
+    "description": "A family that hasn't answered for a while. Who offered and what isn't here: that is between the donor and the family."
   },
   "AdminStatistics": {
     "type": "object",

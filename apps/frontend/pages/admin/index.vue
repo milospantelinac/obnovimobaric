@@ -9,6 +9,7 @@ import {
   Hammer,
   HandHelping,
   Handshake,
+  MessageSquareText,
   Package,
   TriangleAlert,
   Users,
@@ -72,6 +73,13 @@ const queues = computed(() => {
       count: waiting.urgencyRequests,
       to: '/admin/projekti?flag=urgency',
       icon: TriangleAlert,
+    },
+    {
+      label: 'Ponude bez odgovora',
+      hint: 'Neko želi da pomogne, a porodica se nije javila više od dva dana.',
+      count: waiting.waitingOffers,
+      to: '/admin/ponude',
+      icon: MessageSquareText,
     },
     {
       label: 'Nove ponude pomoći',

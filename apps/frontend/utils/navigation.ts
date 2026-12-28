@@ -20,7 +20,9 @@ export const FOOTER_NAVIGATION = [
       { label: 'Potrebne usluge', to: '/usluge' },
       { label: 'Ko nudi pomoć', to: '/ko-nudi-pomoc' },
       { label: 'Kako pomoći?', to: '/kako-pomoci' },
+      { label: 'Spisak za firme', to: '/spisak-za-firme' },
       { label: 'Prijavi štetu', to: '/prijavi-stetu' },
+      { label: 'Zvanična prijava opštini', to: '/prijava-opstini' },
     ],
   },
   {

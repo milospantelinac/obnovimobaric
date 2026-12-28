@@ -116,6 +116,8 @@ export const updateProfileSchema = z.object({
 });
 export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
 
+export const remindersSchema = z.object({ enabled: z.boolean() });
+
 export const requestDeletionSchema = z.object({
   password: z.string().min(1).max(LIMITS.password.max),
 });

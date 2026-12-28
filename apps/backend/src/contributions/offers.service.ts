@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   availableOfferResponses,
+  type BulkOfferResult,
   CONSENT_DOCUMENTS,
   type DonorOffer,
   formatPhone,
@@ -13,13 +14,22 @@ import {
   type Paginated,
   quantityProblem,
 } from '@obnovimo/shared';
-import type { OfferData, PageQuery, RespondToOfferData } from '@obnovimo/shared/schemas';
+import type {
+  BulkOfferData,
+  OfferData,
+  PageQuery,
+  RespondToOfferData,
+} from '@obnovimo/shared/schemas';
 import { AppError } from '../common/errors/app-error.js';
 import type { AuthContext } from '../common/http/decorators.js';
 import { pageOf, toPage } from '../common/http/pagination.js';
 import { PrismaService, type Transaction } from '../common/prisma/prisma.service.js';
 import { hashToken } from '../common/security/crypto.js';
-import type { AssistanceOffer, Requirement } from '../generated/prisma/client.js';
+import type {
+  AssistanceOffer,
+  ReconstructionProject,
+  Requirement,
+} from '../generated/prisma/client.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { OpenOffersService } from '../projects/open-offers.service.js';
 import { ProjectAccessService } from '../projects/project-access.service.js';
@@ -39,6 +49,22 @@ const MAILS_TO_DONOR_PER_DAY = 5;
 
 const OPEN: OfferStatus[] = [...OPEN_OFFER_STATUSES];
 
+interface PlacedOffer {
+  project: ReconstructionProject;
+  requirement: Requirement;
+  offer: AssistanceOffer;
+}
+
+function contactOf({ donorPhone, donorEmail }: AssistanceOffer): string {
+  return [donorPhone && formatPhone(donorPhone), donorEmail].filter(Boolean).join(', ');
+}
+
+function needText({ requirement, offer }: PlacedOffer): string {
+  return offer.quantity && requirement.unit
+    ? `${requirement.title} (${formatQuantity(offer.quantity.toNumber(), requirement.unit)})`
+    : requirement.title;
+}
+
 /** Messages from people who want to help. Nothing in this file touches a confirmed quantity. */
 @Injectable()
 export class OffersService {
@@ -51,41 +77,9 @@ export class OffersService {
 
   async create(auth: AuthContext | null, requirementId: string, data: OfferData): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      const found = await tx.requirement.findFirst({
-        where: { id: requirementId, project: ACTIVE_PROJECT },
-        select: { projectId: true },
-      });
-      if (!found) throw AppError.notFound('Ova potreba više nije javno dostupna.');
-
-      const project = await this.access.lock(tx, found.projectId);
-      if (project.ownerId === auth?.userId) {
-        throw AppError.conflict('OWN_PROJECT', 'Ovo je Vaš projekat.');
-      }
-      const requirement = await tx.requirement.findUniqueOrThrow({ where: { id: requirementId } });
-      await this.assertAcceptsOffers(tx, requirement, data);
-
-      const offer = await tx.assistanceOffer.create({
-        data: {
-          requirementId,
-          projectId: project.id,
-          donorUserId: auth?.userId ?? null,
-          organizationId: data.asOrganization ? await this.organizationOf(tx, auth) : null,
-          donorName: data.donorName,
-          donorPhone: data.phone ?? null,
-          donorEmail: data.email ?? null,
-          quantity: requirement.type === 'MATERIAL' ? (data.quantity ?? null) : null,
-          description: data.description,
-          availability: data.availability ?? null,
-          message: data.message ?? null,
-          consents: {
-            create: {
-              type: 'OFFER_CONTACT',
-              version: CONSENT_DOCUMENTS.OFFER_CONTACT.version,
-              userId: auth?.userId ?? null,
-            },
-          },
-        },
-      });
+      const organizationId = data.asOrganization ? await this.organizationOf(tx, auth) : null;
+      const placed = await this.place(tx, auth, requirementId, organizationId, data);
+      const { project, requirement, offer } = placed;
 
       await this.notifyFamily(tx, project.ownerId, offer, requirement);
       if (offer.donorEmail && (await this.mayWriteToDonor(tx, offer.donorEmail))) {
@@ -102,6 +96,115 @@ export class OffersService {
         );
       }
     });
+  }
+
+  /**
+   * One form for several needs, also of different families. Each family gets one message with
+   * everything that was offered to it. A need that was closed in the meantime doesn't stop the rest.
+   */
+  async createMany(auth: AuthContext, data: BulkOfferData): Promise<BulkOfferResult> {
+    if (!auth.emailVerified) {
+      throw AppError.forbidden('Prvo potvrdite adresu e-pošte, pa pošaljite ponudu.');
+    }
+    const { items, ...common } = data;
+    return this.prisma.$transaction(
+      async (tx) => {
+        const known = await tx.requirement.findMany({
+          where: { id: { in: items.map(({ requirementId }) => requirementId) } },
+          select: { id: true, title: true, projectId: true },
+        });
+        const byId = new Map(known.map((row) => [row.id, row]));
+        const organizationId = data.asOrganization ? await this.organizationOf(tx, auth) : null;
+
+        const placed: PlacedOffer[] = [];
+        const skipped: string[] = [];
+        // Always in the same order, so that two companies can't wait for each other forever.
+        const ordered = items
+          .map((item, index) => ({ ...item, index, found: byId.get(item.requirementId) }))
+          .sort((a, b) => (a.found?.projectId ?? '').localeCompare(b.found?.projectId ?? ''));
+        for (const { requirementId, quantity, index, found } of ordered) {
+          try {
+            placed.push(
+              await this.place(tx, auth, requirementId, organizationId, { ...common, quantity }),
+            );
+          } catch (error) {
+            if (!(error instanceof AppError)) throw error;
+            if (error.statusCode === 400) {
+              throw AppError.field(`items.${index}.quantity`, error.message);
+            }
+            skipped.push(found?.title ?? 'Potreba koja više nije na sajtu');
+          }
+        }
+        if (placed.length === 0) {
+          throw AppError.conflict(
+            'NOTHING_TO_OFFER',
+            'Za ove potrebe ponuda više ne može da se pošalje. Obezbeđene su, ili ste ih već ponudili. Osvežite spisak.',
+          );
+        }
+
+        const projects = new Map<string, PlacedOffer[]>();
+        for (const row of placed) {
+          projects.set(row.project.id, [...(projects.get(row.project.id) ?? []), row]);
+        }
+        for (const rows of projects.values()) await this.notifyFamilyOfMany(tx, rows);
+
+        const donor = await tx.user.findUniqueOrThrow({ where: { id: auth.userId } });
+        await this.notifications.enqueue(
+          tx,
+          'OFFERS_SENT',
+          { email: donor.email, userId: donor.id },
+          { needs: placed.map(needText), projectCount: projects.size },
+        );
+        return { sent: placed.length, projectCount: projects.size, skipped };
+      },
+      { timeout: 30_000 },
+    );
+  }
+
+  /** Checks everything and stores one offer. Messages are up to the caller. */
+  private async place(
+    tx: Transaction,
+    auth: AuthContext | null,
+    requirementId: string,
+    organizationId: string | null,
+    data: OfferData,
+  ): Promise<PlacedOffer> {
+    const found = await tx.requirement.findFirst({
+      where: { id: requirementId, project: ACTIVE_PROJECT },
+      select: { projectId: true },
+    });
+    if (!found) throw AppError.notFound('Ova potreba više nije javno dostupna.');
+
+    const project = await this.access.lock(tx, found.projectId);
+    if (project.ownerId === auth?.userId) {
+      throw AppError.conflict('OWN_PROJECT', 'Ovo je Vaš projekat.');
+    }
+    const requirement = await tx.requirement.findUniqueOrThrow({ where: { id: requirementId } });
+    await this.assertAcceptsOffers(tx, requirement, data);
+
+    const offer = await tx.assistanceOffer.create({
+      data: {
+        requirementId,
+        projectId: project.id,
+        donorUserId: auth?.userId ?? null,
+        organizationId,
+        donorName: data.donorName,
+        donorPhone: data.phone ?? null,
+        donorEmail: data.email ?? null,
+        quantity: requirement.type === 'MATERIAL' ? (data.quantity ?? null) : null,
+        description: data.description,
+        availability: data.availability ?? null,
+        message: data.message ?? null,
+        consents: {
+          create: {
+            type: 'OFFER_CONTACT',
+            version: CONSENT_DOCUMENTS.OFFER_CONTACT.version,
+            userId: auth?.userId ?? null,
+          },
+        },
+      },
+    });
+    return { project, requirement, offer };
   }
 
   async listForProject(
@@ -284,6 +387,29 @@ export class OffersService {
     return organization.id;
   }
 
+  private async notifyFamilyOfMany(tx: Transaction, rows: PlacedOffer[]): Promise<void> {
+    const [first] = rows;
+    if (!first) return;
+    if (rows.length === 1) {
+      await this.notifyFamily(tx, first.project.ownerId, first.offer, first.requirement);
+      return;
+    }
+    const owner = await tx.user.findUniqueOrThrow({ where: { id: first.project.ownerId } });
+    await this.notifications.enqueue(
+      tx,
+      'OFFERS_RECEIVED',
+      { email: owner.email, userId: owner.id },
+      {
+        projectId: first.project.id,
+        donorName: first.offer.donorName,
+        donorContact: contactOf(first.offer),
+        needs: rows.map(needText),
+        description: first.offer.description,
+        availability: first.offer.availability,
+      },
+    );
+  }
+
   private async notifyFamily(
     tx: Transaction,
     ownerId: string,
@@ -308,9 +434,7 @@ export class OffersService {
         projectId: offer.projectId,
         requirementTitle: requirement.title,
         donorName: offer.donorName,
-        donorContact: [offer.donorPhone && formatPhone(offer.donorPhone), offer.donorEmail]
-          .filter(Boolean)
-          .join(', '),
+        donorContact: contactOf(offer),
         quantity:
           offer.quantity && requirement.unit
             ? formatQuantity(offer.quantity.toNumber(), requirement.unit)

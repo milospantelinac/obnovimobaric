@@ -2,7 +2,12 @@ import { Body, Controller, Delete, Get, Header, HttpCode, Module, Post, Put } fr
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { PersonalDataExport, SessionUser, UserProfile } from '@obnovimo/shared';
-import { requestDeletionSchema, updateProfileSchema, type z } from '@obnovimo/shared/schemas';
+import {
+  remindersSchema,
+  requestDeletionSchema,
+  updateProfileSchema,
+  type z,
+} from '@obnovimo/shared/schemas';
 import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser } from '../common/http/decorators.js';
 import { HOUR } from '../common/http/rate-limit.js';
@@ -36,6 +41,19 @@ class UsersController {
     @Body({ schema: updateProfileSchema }) data: z.output<typeof updateProfileSchema>,
   ): Promise<UserProfile> {
     return this.users.updateProfile(user, data);
+  }
+
+  @Put('reminders')
+  @ApiOperation({
+    summary: 'Switch reminders on or off',
+    description: 'Messages about the account, offers and the review of a project are always sent.',
+  })
+  @ApiResult('UserProfile')
+  setReminders(
+    @CurrentUser() user: AuthContext,
+    @Body({ schema: remindersSchema }) { enabled }: { enabled: boolean },
+  ): Promise<UserProfile> {
+    return this.users.setReminders(user, enabled);
   }
 
   @Throttle({ default: { limit: 10, ttl: HOUR } })

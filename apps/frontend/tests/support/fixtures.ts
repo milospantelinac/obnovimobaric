@@ -14,6 +14,8 @@ export const requirement = (changes: Partial<PublicRequirement> = {}): PublicReq
   requiredQuantity: 1200,
   confirmedQuantity: 300,
   remainingQuantity: 900,
+  arrangement: 'NONE',
+  arrangedQuantity: null,
   material: { specifications: null, dimensions: null, condition: 'NEW_OR_REUSABLE' },
   service: null,
   safetyNote: null,

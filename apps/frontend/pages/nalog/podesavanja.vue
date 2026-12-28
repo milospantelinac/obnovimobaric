@@ -13,6 +13,17 @@ usePageSeo(() => ({
 
 const { data: profile, error, refresh } = await useAsyncData('account', () => api.users.me());
 
+const { isRunning, run } = useAction();
+function toggleReminders(): Promise<boolean> {
+  const enabled = !profile.value?.remindersEnabled;
+  return run(
+    async () => {
+      profile.value = await api.users.setReminders(enabled);
+    },
+    enabled ? 'Podsetnici su uključeni.' : 'Podsetnici su isključeni.',
+  );
+}
+
 function onSaved(saved: UserProfile): void {
   profile.value = saved;
   if (session.user) session.set({ ...session.user, displayName: saved.displayName });
@@ -22,6 +33,7 @@ const sections = [
   { id: 'podaci', label: 'Vaši podaci' },
   { id: 'e-posta', label: 'E-pošta' },
   { id: 'lozinka', label: 'Lozinka' },
+  { id: 'podsetnici', label: 'Podsetnici' },
   { id: 'uredjaji', label: 'Prijavljeni uređaji' },
   { id: 'saglasnosti', label: 'Saglasnosti' },
   { id: 'brisanje', label: 'Kopija i brisanje podataka' },
@@ -62,6 +74,27 @@ const sections = [
           <section id="lozinka" aria-labelledby="lozinka-naslov">
             <h2 id="lozinka-naslov" class="text-h3 mb-5">Lozinka</h2>
             <PasswordForm @changed="devices?.refresh()" />
+          </section>
+
+          <section id="podsetnici" aria-labelledby="podsetnici-naslov">
+            <h2 id="podsetnici-naslov" class="text-h3">Podsetnici</h2>
+            <p class="mt-2">
+              Povremeno Vas e-poštom podsetimo na ponude bez odgovora i pitamo da li je nešto
+              stiglo. Trenutno su
+              <strong>{{ profile.remindersEnabled ? 'uključeni' : 'isključeni' }}</strong>.
+            </p>
+            <p class="text-ink-soft mt-2">
+              Poruke o novim ponudama, pregledu projekta i Vašem nalogu stižu u svakom slučaju.
+            </p>
+            <UiButton
+              variant="secondary"
+              class="mt-4"
+              :loading="isRunning"
+              @click="toggleReminders"
+              >{{
+                profile.remindersEnabled ? 'Isključi podsetnike' : 'Uključi podsetnike'
+              }}</UiButton
+            >
           </section>
 
           <section id="uredjaji" aria-labelledby="uredjaji-naslov">

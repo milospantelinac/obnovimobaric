@@ -3,6 +3,7 @@
  * somebody adds it here on purpose.
  */
 import {
+  type Arrangement,
   availableOwnerActions,
   type ImageKind,
   type OwnerImage,
@@ -23,7 +24,7 @@ import {
   type SubmissionIssue,
   truncate,
 } from '@obnovimo/shared';
-import type { ProjectImage } from '../generated/prisma/client.js';
+import { Prisma, type ProjectImage } from '../generated/prisma/client.js';
 import type {
   CardRow,
   DetailRow,
@@ -113,6 +114,40 @@ function quantities(row: Pick<RequirementRow, 'requiredQuantity' | 'confirmedQua
   };
 }
 
+/**
+ * Whether somebody has already agreed to bring what is missing: the family accepted an offer, or said
+ * so itself. Visitors then choose something else, so that two people don't bring the same thing.
+ */
+function arrangementOf(
+  row: Pick<
+    RequirementRow,
+    'type' | 'status' | 'requiredQuantity' | 'confirmedQuantity' | 'arrangedAt' | 'offers'
+  >,
+): { arrangement: Arrangement; arrangedQuantity: number | null } {
+  const result = (arrangement: Arrangement, arrangedQuantity: number | null = null) => ({
+    arrangement,
+    arrangedQuantity,
+  });
+  if (!isOutstanding(row)) return result('NONE');
+  if (row.arrangedAt) return result('FULL');
+  if (row.offers.length === 0) return result('NONE');
+  if (!row.requiredQuantity) return result('FULL');
+
+  // Whoever promised ten and has brought four still owes six.
+  const promised = row.offers.reduce((sum, { quantity, contributions }) => {
+    if (!quantity) return sum;
+    const brought = contributions.reduce(
+      (total, contribution) => total.plus(contribution.quantity ?? 0),
+      new Prisma.Decimal(0),
+    );
+    return sum.plus(Prisma.Decimal.max(quantity.minus(brought), 0));
+  }, new Prisma.Decimal(0));
+  if (promised.gte(row.requiredQuantity.minus(row.confirmedQuantity))) return result('FULL');
+  // An offer without an amount covers something, but nobody knows how much.
+  const isKnown = row.offers.every(({ quantity }) => quantity !== null);
+  return result('PARTIAL', isKnown && promised.gt(0) ? promised.toNumber() : null);
+}
+
 export function toPublicRequirement(row: RequirementRow): PublicRequirement {
   return {
     id: row.id,
@@ -124,6 +159,7 @@ export function toPublicRequirement(row: RequirementRow): PublicRequirement {
     priority: row.priority,
     unit: row.unit,
     ...quantities(row),
+    ...arrangementOf(row),
     material: row.material
       ? {
           dimensions: row.material.dimensions,
@@ -152,6 +188,7 @@ export function toOwnerRequirement(row: OwnerRequirementRow): OwnerRequirement {
     categoryId: row.categoryId,
     urgencyStatus: row.urgencyStatus,
     urgencyCriterion: row.urgencyCriterion,
+    markedArranged: row.arrangedAt !== null,
     openOffers: row._count.offers,
     contributionCount: row._count.contributions,
   };

@@ -28,6 +28,7 @@ export function toUserProfile(user: ProfileRow): UserProfile {
     ...toSessionUser(user),
     phone: user.familyProfile?.phone ?? null,
     contactHours: user.familyProfile?.contactHours ?? null,
+    remindersEnabled: user.remindersEnabled,
     createdAt: user.createdAt.toISOString(),
     consents: user.consents.map(({ type, version, project, grantedAt, withdrawnAt }) => ({
       type,

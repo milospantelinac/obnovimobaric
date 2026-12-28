@@ -60,6 +60,15 @@ export class UsersService {
     return toUserProfile(user);
   }
 
+  async setReminders(auth: AuthContext, enabled: boolean): Promise<UserProfile> {
+    const user = await this.prisma.user.update({
+      where: { id: auth.userId },
+      data: { remindersEnabled: enabled },
+      include: USER_PROFILE_INCLUDE,
+    });
+    return toUserProfile(user);
+  }
+
   async exportData(auth: AuthContext): Promise<PersonalDataExport> {
     const [account, projects, contributions, offers, organization, provider] = await Promise.all([
       this.getProfile(auth),

@@ -18,7 +18,10 @@ const link = computed(() => `/projekti/${props.need.project.slug}#potreba-${prop
     class="border-rule rounded-surface grid gap-x-8 gap-y-5 border bg-white p-5 md:grid-cols-[minmax(0,1fr)_auto]"
   >
     <div class="min-w-0">
-      <PriorityTag :priority="need.priority" class="mb-2" />
+      <div class="mb-2 flex flex-wrap gap-2">
+        <ArrangementTag :need="need" />
+        <PriorityTag :priority="need.priority" />
+      </div>
       <h3 class="text-h3">{{ need.title }}</h3>
       <p v-if="need.category.name !== need.title" class="text-small text-ink-soft mt-0.5">
         {{ need.category.name }}

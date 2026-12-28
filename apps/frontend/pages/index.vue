@@ -61,6 +61,7 @@ useStructuredData({
 <template>
   <div>
     <HomeHero />
+    <div class="shell pb-8 lg:pb-12"><SiteOfficialReport /></div>
     <!-- "Želim da pomognem" leads here. -->
     <SiteSection
       id="pomoc"

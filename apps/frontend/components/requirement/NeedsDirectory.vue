@@ -230,6 +230,11 @@ usePageSeo(() => ({
           <p v-if="isMaterial && data.summaries.length > 0" class="text-small text-ink-soft mt-5">
             Sabiraju se samo iste jedinice mere i samo ono što još nije stiglo.
           </p>
+          <p v-if="data.summaries.length > 0" class="mt-5">
+            Pripremate veću donaciju? Pogledajte
+            <NuxtLink to="/spisak-za-firme" class="link font-semibold">spisak za firme</NuxtLink>,
+            sa svim potrebama na jednoj strani.
+          </p>
         </template>
 
         <template v-else-if="data?.needs">

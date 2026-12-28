@@ -252,6 +252,11 @@ enum NotificationType {
   OFFER_NOT_NEEDED
   ACCOUNT_DELETION_REQUESTED
   ACCOUNT_DELETED
+  OFFERS_RECEIVED
+  OFFERS_SENT
+  OFFERS_WAITING
+  HELP_CHECK
+  DRAFT_REMINDER
 }
 
 enum NotificationStatus {
@@ -297,6 +302,8 @@ model User {
   lastLoginAt          DateTime?
   /// Fixed when the deletion is requested, so the promised date never moves.
   deletionScheduledFor DateTime?
+  /// "Has anything arrived?" and similar. Messages about the account itself are always sent.
+  remindersEnabled     Boolean    @default(true)
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
 
@@ -491,6 +498,10 @@ model ReconstructionProject {
   lastActivityAt           DateTime                 @default(now())
   completedAt              DateTime?
   archivedAt               DateTime?
+  /// When the family was reminded of an unfinished application. Once is enough.
+  draftRemindedAt          DateTime?
+  /// When the family was last asked whether anything has arrived.
+  helpAskedAt              DateTime?
   createdAt                DateTime                 @default(now())
   updatedAt                DateTime                 @updatedAt
 
@@ -602,6 +613,8 @@ model Requirement {
   status            RequirementStatus @default(OPEN)
   searchText        String            @default("")
   fulfilledAt       DateTime?
+  /// The family says that somebody will bring it. Accepted offers say the same without this.
+  arrangedAt        DateTime?
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
@@ -665,6 +678,8 @@ model AssistanceOffer {
   /// Set when the donor's personal data was erased, some time after the offer was closed.
   anonymizedAt    DateTime?
   closedAt        DateTime?
+  /// When the family was reminded that this waits for an answer. Once is enough.
+  remindedAt      DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 

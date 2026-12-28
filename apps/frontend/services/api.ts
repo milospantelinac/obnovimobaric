@@ -10,7 +10,9 @@ import type {
   AdminUserRow,
   AdminVerification,
   AdminVisit,
+  AdminWaitingOffers,
   AuditLogEntry,
+  BulkOfferResult,
   CategoryInfo,
   CategorySummary,
   DirectoryRequirement,
@@ -44,6 +46,7 @@ import type {
 } from '@obnovimo/shared';
 // Only types: the validation library isn't part of the public pages.
 import type {
+  BulkOfferInput,
   CategoryInput,
   ChangeEmailInput,
   ChangePasswordInput,
@@ -110,6 +113,7 @@ export function createApi(http: HttpClient) {
       me: () => http.get<UserProfile>('/users/me'),
       update: (input: UpdateProfileInput) => http.form.put<UserProfile>('/users/me', input),
       exportData: () => http.get<PersonalDataExport>('/users/me/export'),
+      setReminders: (enabled: boolean) => http.put<UserProfile>('/users/me/reminders', { enabled }),
       requestDeletion: (password: string) =>
         http.form.post<SessionUser>('/users/me/deletion', { password }),
       cancelDeletion: () => http.delete<SessionUser>('/users/me/deletion'),
@@ -156,6 +160,7 @@ export function createApi(http: HttpClient) {
     },
 
     requirements: {
+      all: () => http.get<DirectoryRequirement[]>('/requirements/all'),
       materials: (query: Query) =>
         http.get<Paginated<DirectoryRequirement>>('/requirements/materials', query),
       services: (query: Query) =>
@@ -169,6 +174,8 @@ export function createApi(http: HttpClient) {
       delete: (id: string) => http.delete(`/requirements/${id}`),
       cancel: (id: string) => http.post<OwnerRequirement>(`/requirements/${id}/cancel`),
       reopen: (id: string) => http.post<OwnerRequirement>(`/requirements/${id}/reopen`),
+      setArranged: (id: string, arranged: boolean) =>
+        http.post<OwnerRequirement>(`/requirements/${id}/arrangement`, { arranged }),
       offer: (id: string, input: OfferInput) => http.form.post(`/requirements/${id}/offers`, input),
       confirm: (id: string, input: ConfirmContributionInput) =>
         http.form.post<OwnerContribution>(`/requirements/${id}/contributions`, input),
@@ -176,6 +183,7 @@ export function createApi(http: HttpClient) {
 
     offers: {
       mine: (page: number) => http.get<Paginated<DonorOffer>>('/offers/mine', { page }),
+      createMany: (input: BulkOfferInput) => http.form.post<BulkOfferResult>('/offers/bulk', input),
       cancelByToken: (token: string) => http.post('/offers/cancel', { token }),
       cancel: (id: string) => http.post(`/offers/${id}/cancel`),
       respond: (id: string, input: RespondToOfferInput) =>
@@ -210,6 +218,7 @@ export function createApi(http: HttpClient) {
     admin: {
       overview: () => http.get<AdminOverview>('/admin/overview'),
       statistics: () => http.get<AdminStatistics>('/admin/statistics'),
+      waitingOffers: () => http.get<AdminWaitingOffers[]>('/admin/waiting-offers'),
       projects: (query: Query) => http.get<Paginated<AdminProjectRow>>('/admin/projects', query),
       project: (id: string) => http.get<AdminProject>(`/admin/projects/${id}`),
       moderate: (id: string, input: ModerateProjectInput) =>

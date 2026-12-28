@@ -6,8 +6,10 @@ import type {
   AdminReport,
   AdminStatistics,
   AdminUserRow,
+  AdminWaitingOffers,
   Paginated,
 } from '@obnovimo/shared';
+import { REMINDER_DAYS } from '@obnovimo/shared';
 import type {
   AdminOrganizationQuery,
   AdminProviderQuery,
@@ -27,13 +29,22 @@ import { searchWords } from '../common/http/search.js';
 import { PrismaService } from '../common/prisma/prisma.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
 import { toOwnOrganization } from '../organizations/organization.mapper.js';
-import { iso } from '../projects/project.mapper.js';
+import { ACTIVE_PROJECT } from '../projects/project.includes.js';
+import { iso, toLocation } from '../projects/project.mapper.js';
 import { PUBLIC_PROVIDER, toOwnProvider } from '../providers/provider.mapper.js';
+import { WAITING_OFFER } from '../reminders/reminders.service.js';
 import { StatisticsService } from '../statistics/statistics.service.js';
 import { AdminProjectsService, REPORT_INCLUDE, toAdminReport } from './admin-projects.service.js';
 import { AuditService } from './audit.service.js';
 
 const DAY = 24 * 60 * 60 * 1000;
+
+function waitingOffer() {
+  return {
+    ...WAITING_OFFER,
+    createdAt: { lt: new Date(Date.now() - REMINDER_DAYS.waitingOffers * DAY) },
+  } satisfies Prisma.AssistanceOfferWhereInput;
+}
 
 /** Accounts, organizations, categories, reports and figures. Projects have their own services. */
 @Injectable()
@@ -57,6 +68,7 @@ export class AdministrationService {
       openReports,
       pendingOrganizations,
       pendingProviders,
+      waitingOffers,
       failedNotifications,
     ] = await Promise.all([
       countProjects({ status: 'PENDING_REVIEW' }),
@@ -65,6 +77,7 @@ export class AdministrationService {
       this.prisma.abuseReport.count({ where: { status: { in: ['OPEN', 'IN_REVIEW'] } } }),
       this.prisma.organization.count({ where: { status: 'PENDING_REVIEW' } }),
       this.prisma.helpProvider.count({ where: { status: 'PENDING_REVIEW' } }),
+      this.prisma.assistanceOffer.count({ where: { ...waitingOffer(), project: ACTIVE_PROJECT } }),
       this.prisma.notification.count({ where: { status: 'FAILED' } }),
     ]);
     return {
@@ -74,6 +87,7 @@ export class AdministrationService {
       openReports,
       pendingOrganizations,
       pendingProviders,
+      waitingOffers,
       failedNotifications,
     };
   }
@@ -117,6 +131,50 @@ export class AdministrationService {
       contributionsLast30Days: contributions,
       medianReviewHours: hours === null ? null : Math.round(hours * 10) / 10,
     };
+  }
+
+  /**
+   * Families that haven't answered for some days, the longest wait first. An administrator can call
+   * them, but doesn't learn who offered or what: that stays between the donor and the family.
+   */
+  async listWaitingOffers(): Promise<AdminWaitingOffers[]> {
+    const projects = await this.prisma.reconstructionProject.findMany({
+      where: { ...ACTIVE_PROJECT, offers: { some: waitingOffer() } },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        approximateLocation: true,
+        settlement: { select: { name: true, slug: true } },
+        owner: { select: { displayName: true, email: true } },
+        contact: { select: { phone: true, isPublic: true } },
+        offers: {
+          where: waitingOffer(),
+          orderBy: { createdAt: 'asc' },
+          select: { createdAt: true, remindedAt: true },
+        },
+      },
+    });
+    return projects
+      .flatMap(({ offers, owner, contact, ...project }) => {
+        const [oldest] = offers;
+        if (!oldest) return [];
+        const reminded = offers.flatMap(({ remindedAt }) => remindedAt ?? []);
+        return {
+          project: {
+            id: project.id,
+            slug: project.slug,
+            title: project.title,
+            location: toLocation(project),
+          },
+          owner,
+          publicPhone: contact?.isPublic ? contact.phone : null,
+          offerCount: offers.length,
+          oldestAt: iso(oldest.createdAt),
+          remindedAt: iso(reminded.at(-1) ?? null),
+        };
+      })
+      .sort((a, b) => a.oldestAt.localeCompare(b.oldestAt));
   }
 
   /* ------------------------------------------------------------------ users */

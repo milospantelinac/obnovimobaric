@@ -21,6 +21,9 @@ const isPublic = computed(
 );
 const canSubmit = computed(() => project.value.availableActions.includes('SUBMIT'));
 const lines = computed(() => progressLines(project.value.progress));
+const hasMissing = computed(() =>
+  project.value.requirements.some(({ status }) => ['OPEN', 'PARTIALLY_FULFILLED'].includes(status)),
+);
 const publicUrl = computed(() => `${publicConfig.siteUrl}/projekti/${project.value.slug}`);
 
 /** The last answer of an administrator, while it still has to be dealt with. */
@@ -80,11 +83,12 @@ const hint = computed(() =>
       <h2 id="progress-title" class="text-h3">Dokle je stigla obnova</h2>
       <NeedsProgress :progress="project.progress" class="mt-4 grid gap-6 sm:grid-cols-2" />
       <p class="mt-4">
-        Kada nešto stigne, potvrdite na stranici
-        <NuxtLink :to="`${base}/materijal`" class="link">Potreban materijal</NuxtLink> ili
-        <NuxtLink :to="`${base}/usluge`" class="link">Potrebne usluge</NuxtLink>. Tako drugi znaju
-        šta još nedostaje.
+        Kada nešto stigne ili se oko nečega dogovorite, označite to. Tako drugi znaju šta još
+        nedostaje.
       </p>
+      <UiButton v-if="hasMissing" :to="`${base}/stiglo`" variant="secondary" class="mt-4"
+        >Označi šta je stiglo</UiButton
+      >
     </section>
 
     <section aria-labelledby="parts-title" class="lg:hidden">

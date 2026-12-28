@@ -31,6 +31,14 @@ export const REQUIREMENT_INCLUDE = {
   category: { select: { slug: true, name: true, group: true, safetyNote: true } },
   material: true,
   service: true,
+  // Only amounts. Who offered is never a part of a public query.
+  offers: {
+    where: { status: { in: ['ACCEPTED', 'SCHEDULED'] } },
+    select: {
+      quantity: true,
+      contributions: { where: { status: 'CONFIRMED' }, select: { quantity: true } },
+    },
+  },
 } satisfies Prisma.RequirementInclude;
 
 export type RequirementRow = Prisma.RequirementGetPayload<{ include: typeof REQUIREMENT_INCLUDE }>;

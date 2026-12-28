@@ -1,4 +1,10 @@
-import { formatDate, type NotificationType } from '@obnovimo/shared';
+import {
+  formatDate,
+  type NotificationType,
+  pluralForm,
+  pluralize,
+  PLURALS,
+} from '@obnovimo/shared';
 import type { MailMessage } from './mail-transport.js';
 
 /** What each message needs. Stored with the notification until it has been sent, then erased. */
@@ -43,6 +49,23 @@ export interface NotificationPayloads {
   OFFER_NOT_NEEDED: { projectTitle: string; requirementTitle: string };
   ACCOUNT_DELETION_REQUESTED: { deletionDate: string };
   ACCOUNT_DELETED: Record<string, never>;
+  OFFERS_RECEIVED: {
+    projectId: string;
+    donorName: string;
+    donorContact: string;
+    /** "Crep (120 komada)" */
+    needs: string[];
+    description: string;
+    availability: string | null;
+  };
+  OFFERS_SENT: { needs: string[]; projectCount: number };
+  OFFERS_WAITING: {
+    projectId: string;
+    projectTitle: string;
+    offers: { donorName: string; requirementTitle: string; createdAt: string }[];
+  };
+  HELP_CHECK: { projectId: string; projectTitle: string; needs: string[]; needCount: number };
+  DRAFT_REMINDER: { projectId: string; contactEmail: string | null };
 }
 
 export interface TemplateContext {
@@ -55,6 +78,8 @@ export interface TemplateContext {
 interface Content {
   subject: string;
   paragraphs: string[];
+  /** Several things in one message, one below the other. */
+  list?: string[];
   /** Quoted text written by a person, shown apart from our own words. */
   quote?: string;
   action?: { label: string; url: string };
@@ -230,7 +255,100 @@ const TEMPLATES: Templates = {
       `Vaš nalog na platformi ${brand} i lični podaci su obrisani. Ovo je poslednja poruka koju Vam šaljemo.`,
     ],
   }),
+
+  OFFERS_RECEIVED: (payload, { siteUrl }) => ({
+    subject: `Nova ponuda pomoći za ${pluralize(payload.needs.length, STAVKU)}`,
+    paragraphs: [
+      `${payload.donorName} želi da pomogne oko više stvari sa Vašeg spiska.`,
+      `Kontakt: ${payload.donorContact}`,
+      ...(payload.availability ? [`Kada može: ${payload.availability}`] : []),
+    ],
+    list: payload.needs,
+    quote: payload.description,
+    action: {
+      label: 'Pogledaj ponude',
+      url: `${siteUrl}/nalog/projekti/${payload.projectId}/ponude`,
+    },
+    closing: [
+      'Dogovorite se direktno. Nikome ne šaljite novac i ne dajte podatke sa platne kartice.',
+    ],
+  }),
+
+  OFFERS_SENT: ({ needs, projectCount }, { siteUrl }) => ({
+    subject: 'Vaša ponuda je prosleđena porodicama',
+    paragraphs: [
+      `Hvala Vam. Ponudu smo prosledili za ${pluralize(projectCount, KUCU)}. Porodice će Vam se javiti direktno.`,
+      'Ponudili ste:',
+    ],
+    list: needs,
+    action: { label: 'Pogledaj svoje ponude', url: `${siteUrl}/nalog/ponude` },
+    closing: ['Ako se predomislite, svaku ponudu možete da otkažete na svom nalogu.'],
+  }),
+
+  OFFERS_WAITING: ({ projectId, projectTitle, offers }, { siteUrl }) => ({
+    subject:
+      offers.length === 1
+        ? 'Ponuda pomoći čeka Vaš odgovor'
+        : `Vaš odgovor ${pluralForm(offers.length, ['čeka', 'čekaju', 'čeka'])} ${pluralize(offers.length, PLURALS.offer)}`,
+    paragraphs: [
+      `Za projekat „${projectTitle}” javili su se ljudi koji žele da pomognu, a još nisu dobili odgovor:`,
+    ],
+    list: offers.map(
+      ({ donorName, requirementTitle, createdAt }) =>
+        `${donorName}, za „${requirementTitle}”, ${formatDate(createdAt)}`,
+    ),
+    action: {
+      label: 'Odgovori na ponude',
+      url: `${siteUrl}/nalog/projekti/${projectId}/ponude`,
+    },
+    closing: [
+      'Ako Vam ponuda ne odgovara ili ste to već rešili, izaberite „Ne prihvatam”. I takav odgovor mnogo znači, jer tada mogu da pomognu nekom drugom.',
+      stopReminders(siteUrl),
+    ],
+  }),
+
+  HELP_CHECK: ({ projectId, projectTitle, needs, needCount }, { siteUrl }) => ({
+    subject: 'Da li je nešto stiglo?',
+    paragraphs: [`U projektu „${projectTitle}” na sajtu piše da Vam je još potrebno:`],
+    list: [
+      ...needs,
+      ...(needCount > needs.length
+        ? [`i još ${pluralize(needCount - needs.length, PLURALS.material)}`]
+        : []),
+    ],
+    action: { label: 'Označi šta je stiglo', url: `${siteUrl}/nalog/projekti/${projectId}/stiglo` },
+    closing: [
+      'Ako je nešto stiglo ili ste se sa nekim dogovorili, označite to. Tako dva čoveka neće doneti isto, a drugi će videti šta još nedostaje.',
+      'Ako ništa nije stiglo, ne morate ništa da radite. Projekat ostaje na sajtu.',
+      stopReminders(siteUrl),
+    ],
+  }),
+
+  DRAFT_REMINDER: ({ projectId, contactEmail }, { siteUrl }) => ({
+    subject: 'Vaša prijava štete još nije poslata',
+    paragraphs: [
+      'Započeli ste prijavu na našem sajtu, ali je još niste poslali. Dok je ne pošaljete, niko ne može da vidi šta Vam je potrebno.',
+      'Sve što ste upisali je sačuvano. Možete da nastavite tamo gde ste stali.',
+    ],
+    action: { label: 'Nastavi prijavu', url: `${siteUrl}/prijavi-stetu/${projectId}` },
+    closing: [
+      ...(contactEmail
+        ? [
+            `Treba Vam pomoć oko prijave? Pošaljite svoj broj telefona na ${contactEmail} i pozvaćemo Vas. Umesto Vas prijavu može da popuni i neko iz porodice ili komšija.`,
+          ]
+        : ['Umesto Vas prijavu može da popuni i neko iz porodice ili komšija.']),
+      `Ovo nije zvanična prijava štete opštini. Ona se podnosi posebno: ${siteUrl}/prijava-opstini`,
+      'Ako Vam pomoć više nije potrebna, slobodno zanemarite ovu poruku. Nećemo Vas ponovo podsećati na ovu prijavu.',
+    ],
+  }),
 };
+
+const STAVKU = ['stavku', 'stavke', 'stavki'] as const;
+const KUCU = ['kuću', 'kuće', 'kuća'] as const;
+
+function stopReminders(siteUrl: string): string {
+  return `Ne želite ovakve podsetnike? Isključite ih ovde: ${siteUrl}/nalog/podesavanja#podsetnici`;
+}
 
 export function renderNotification<Type extends NotificationType>(
   type: Type,
@@ -249,6 +367,7 @@ function renderText(content: Content, { brand, siteUrl }: TemplateContext): stri
   return [
     'Poštovani,',
     ...content.paragraphs,
+    ...(content.list ? [content.list.map((item) => `- ${item}`).join('\n')] : []),
     ...(content.quote ? [content.quote.replace(/^/gm, '> ')] : []),
     ...(content.action ? [`${content.action.label}:\n${content.action.url}`] : []),
     ...(content.closing ?? []),
@@ -269,6 +388,7 @@ function renderHtml(content: Content, { brand, siteUrl }: TemplateContext): stri
 <h1 style="margin:0 0 20px;font-size:22px;line-height:1.3">${escapeHtml(content.subject)}</h1>
 <p style="margin:0 0 16px">Poštovani,</p>
 ${content.paragraphs.map(paragraph).join('\n')}
+${content.list ? `<ul style="margin:0 0 16px;padding:0 0 0 22px">${content.list.map((item) => `<li style="margin:0 0 6px">${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
 ${content.quote ? `<blockquote style="margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid #38583E;white-space:pre-line">${escapeHtml(content.quote)}</blockquote>` : ''}
 ${
   content.action

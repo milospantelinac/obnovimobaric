@@ -98,6 +98,8 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       CAPTCHA_ENABLED: ${CAPTCHA_ENABLED:-true}
       PHONE_REVEALS_PER_HOUR: ${PHONE_REVEALS_PER_HOUR:-60}
+      REMINDERS_ENABLED: ${REMINDERS_ENABLED:-false}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
     volumes:
       - uploads:/data/uploads
     tmpfs: [/tmp]

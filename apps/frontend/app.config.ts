@@ -22,7 +22,63 @@ export default defineAppConfig({
    */
   legalTexts: {
     reviewedAt: null as string | null,
-    updatedAt: '2026-12-13',
+    updatedAt: '2026-12-25',
+  },
+
+  /**
+   * The public call of the municipalities for reports of damage. Everything here was read on their own
+   * sites on 25 December 2026 (`sources`). Read them again before changing anything: a wrong
+   * date or address could cost a family its compensation. After the deadline the notices disappear by
+   * themselves. Without a call, set this to null.
+   */
+  officialReport: {
+    /** The last day on which a report is accepted. */
+    deadline: '2027-02-19',
+    checkedAt: '2026-12-25',
+    formUrl:
+      'https://static.beograd.rs/Binary/12121/Obrazac-prijave-stete-od-tehnicko-tehnoloske-nesrece.docx',
+    municipalities: [
+      {
+        name: 'Obrenovac',
+        area: 'Barič i sva druga mesta u opštini Obrenovac',
+        address: 'Zgrada „Posavine”, Trg Zorana Đinđića 6, Obrenovac',
+        hours: 'Radnim danom od 8 do 20 časova, subotom od 8 do 14 časova',
+        phones: [
+          { label: '011 8726 403', number: '+381118726403' },
+          { label: '011 8726 407', number: '+381118726407' },
+        ],
+        phoneHours: 'radnim danom od 8 do 15 časova',
+        note: 'Obilazak komisije nije prijava. I ako je komisija već bila kod Vas, potrebno je da sami podnesete prijavu.',
+        url: 'https://obrenovac.rs/prijava-stete-u-zgradi-posavine/',
+      },
+      {
+        name: 'Čukarica',
+        area: 'Umka, Ostružnica, Velika Moštanica i druga mesta u opštini Čukarica',
+        address: 'Pisarnica opštine, Šumadijski trg 2, Beograd',
+        hours: 'Radnim danom od 8 do 20 časova',
+        phones: [
+          { label: '066 809 3489', number: '+381668093489' },
+          { label: '011 3052 115', number: '+381113052115' },
+        ],
+        phoneHours: 'informacije radnim danom od 8 do 15 časova',
+        note: 'Štetu možete da prijavite i telefonom, na broj 066 809 3489. Komisija će Vas pozvati, dogovoriti obilazak i doneti obrazac, koji potpisujete kod kuće. Ako ste već prijavili na taj broj, ne morate ponovo.',
+        url: 'https://www.cukarica.rs/vest/775-pocela-sa-radom-komisija-za-popis-i-utvrdjivanje-stete-na-cukarici-prijava-stete-moguca-i-bez-dolaska-u-opstinu/',
+      },
+    ],
+    sources: [
+      {
+        label: 'Grad Beograd: javni poziv za prijavu štete',
+        url: 'https://www.beograd.rs/lat/beoinfo-vesti/a116994/Javni-poziv-za-prijavu-stete-nastale-usled-tehnicko-tehnoloske-nesrece-u-Baricu.html',
+      },
+      {
+        label: 'Opština Obrenovac: prijava štete u zgradi „Posavine”',
+        url: 'https://obrenovac.rs/prijava-stete-u-zgradi-posavine/',
+      },
+      {
+        label: 'Opština Čukarica: prijava štete i bez dolaska u opštinu',
+        url: 'https://www.cukarica.rs/vest/775-pocela-sa-radom-komisija-za-popis-i-utvrdjivanje-stete-na-cukarici-prijava-stete-moguca-i-bez-dolaska-u-opstinu/',
+      },
+    ],
   },
 
   /**

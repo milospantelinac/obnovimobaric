@@ -3,14 +3,18 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
+  Inject,
   Module,
   Param,
   Post,
   Put,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiProduces, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type {
   CategorySummary,
   DirectoryRequirement,
@@ -18,6 +22,7 @@ import type {
   Paginated,
 } from '@obnovimo/shared';
 import {
+  arrangementSchema,
   type DirectoryQuery,
   directoryQuerySchema,
   type RequirementData,
@@ -25,9 +30,13 @@ import {
 } from '@obnovimo/shared/schemas';
 import { Captcha } from '../captcha/captcha.guard.js';
 import { type AuthContext, CurrentUser, Public } from '../common/http/decorators.js';
+import { ENV } from '../common/config/config.module.js';
+import type { Env } from '../common/config/env.js';
 import { ID } from '../common/http/params.js';
+import { HOUR } from '../common/http/rate-limit.js';
 import { ApiNoContent, ApiResult } from '../common/openapi/api-result.js';
 import { ProjectsModule } from '../projects/projects.module.js';
+import { needsWorkbook, XLSX_TYPE } from './needs-workbook.js';
 import { RequirementDirectoryService } from './requirement-directory.service.js';
 import { RequirementStateService } from './requirement-state.service.js';
 import { RequirementsService } from './requirements.service.js';
@@ -38,7 +47,30 @@ class RequirementsController {
   constructor(
     private readonly directory: RequirementDirectoryService,
     private readonly requirements: RequirementsService,
+    @Inject(ENV) private readonly env: Env,
   ) {}
+
+  @Public()
+  @Get('all')
+  @ApiOperation({
+    summary: 'Everything that is still needed, on one page',
+    description: 'For companies and organizations that prepare a larger donation.',
+  })
+  @ApiResult('DirectoryRequirement', { list: true })
+  all(): Promise<DirectoryRequirement[]> {
+    return this.directory.listAll();
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 60, ttl: HOUR } })
+  @Get('export.xlsx')
+  @Header('Content-Type', XLSX_TYPE)
+  @Header('Content-Disposition', 'attachment; filename="potrebe-porodica.xlsx"')
+  @ApiOperation({ summary: 'The same list as an Excel file' })
+  @ApiProduces(XLSX_TYPE)
+  async download(): Promise<StreamableFile> {
+    return new StreamableFile(needsWorkbook(await this.directory.listAll(), this.env.SITE_URL));
+  }
 
   @Public()
   @Get('materials')
@@ -89,6 +121,21 @@ class RequirementsController {
     @Body({ schema: requirementSchema }) data: RequirementData,
   ): Promise<OwnerRequirement> {
     return this.requirements.update(user, id, data);
+  }
+
+  @Post(':id/arrangement')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Say that somebody has agreed to bring this, or that nobody has',
+    description: 'Only a label for visitors. Quantities change when the help is confirmed.',
+  })
+  @ApiResult('OwnerRequirement')
+  setArranged(
+    @CurrentUser() user: AuthContext,
+    @Param('id', ID) id: string,
+    @Body({ schema: arrangementSchema }) { arranged }: { arranged: boolean },
+  ): Promise<OwnerRequirement> {
+    return this.requirements.setArranged(user, id, arranged);
   }
 
   @Post(':id/cancel')

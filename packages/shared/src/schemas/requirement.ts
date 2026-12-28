@@ -83,33 +83,57 @@ export type RequirementData = z.output<typeof requirementSchema>;
 
 /* ------------------------------------------------------------------- offers */
 
-export const offerSchema = z
-  .object({
-    donorName: line(LIMITS.displayName.min, LIMITS.organizationName.max),
-    phone: optionalPhoneField,
-    email: optionalEmailField,
-    quantity: quantityField.nullish(),
-    description: privateText(5, 1000),
-    availability: optional(line(0, 200)),
-    message: optional(privateText(0, 1000)),
-    /** Offer on behalf of the signed-in user's organization. */
-    asOrganization: z.boolean().optional(),
-    privacyConsent: requiredConsent(
-      'Da bismo porodici prosledili Vaš kontakt, potrebna je Vaša saglasnost.',
-    ),
-    trap: trapField,
-  })
-  .superRefine((value, context) => {
-    if (!value.phone && !value.email) {
-      context.addIssue({
-        code: 'custom',
-        path: ['phone'],
-        message: 'Unesite broj telefona ili adresu e-pošte, da bi porodica mogla da Vam se javi.',
-      });
-    }
+const donorShape = {
+  donorName: line(LIMITS.displayName.min, LIMITS.organizationName.max),
+  phone: optionalPhoneField,
+  email: optionalEmailField,
+  description: privateText(5, 1000),
+  availability: optional(line(0, 200)),
+  message: optional(privateText(0, 1000)),
+  /** Offer on behalf of the signed-in user's organization. */
+  asOrganization: z.boolean().optional(),
+  privacyConsent: requiredConsent(
+    'Da bismo porodici prosledili Vaš kontakt, potrebna je Vaša saglasnost.',
+  ),
+  trap: trapField,
+};
+
+function requireContact(
+  value: { phone?: string | null | undefined; email?: string | null | undefined },
+  context: z.RefinementCtx,
+): void {
+  if (value.phone || value.email) return;
+  context.addIssue({
+    code: 'custom',
+    path: ['phone'],
+    message: 'Unesite broj telefona ili adresu e-pošte, da bi porodica mogla da Vam se javi.',
   });
+}
+
+export const offerSchema = z
+  .object({ ...donorShape, quantity: quantityField.nullish() })
+  .superRefine(requireContact);
 export type OfferInput = z.input<typeof offerSchema>;
 export type OfferData = z.output<typeof offerSchema>;
+
+/** One form for several needs, also of different families. Only for somebody who is signed in. */
+export const bulkOfferSchema = z
+  .object({
+    ...donorShape,
+    items: z
+      .array(z.object({ requirementId: idField, quantity: quantityField.nullish() }))
+      .min(1)
+      .max(LIMITS.needsPerBulkOffer)
+      .refine(
+        (items) => new Set(items.map(({ requirementId }) => requirementId)).size === items.length,
+      ),
+  })
+  .superRefine(requireContact);
+export type BulkOfferInput = z.input<typeof bulkOfferSchema>;
+export type BulkOfferData = z.output<typeof bulkOfferSchema>;
+
+/** "Somebody will bring this", said by the family. */
+export const arrangementSchema = z.object({ arranged: z.boolean() });
 
 export const respondToOfferSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('ACCEPT') }),

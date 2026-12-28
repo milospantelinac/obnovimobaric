@@ -94,9 +94,11 @@ it('protects everything that a form sends, and nothing that has to work without 
     'POST /projects/{id}/contact/reveal',
     'POST /projects/{id}/images',
     'POST /providers/{id}/contact/reveal',
+    'POST /requirements/{id}/arrangement',
     'POST /requirements/{id}/cancel',
     'POST /requirements/{id}/reopen',
     'POST /visits',
     'PUT /projects/{id}/images/order',
+    'PUT /users/me/reminders',
   ]);
 });
